@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ArrowLeft, Play } from 'lucide-react';
 
 interface WatchPageProps {
@@ -10,6 +10,10 @@ interface WatchPageProps {
 const YOUTUBE_CHANNEL = 'https://www.youtube.com/@HerbertMulondo';
 
 export const WatchPage: React.FC<WatchPageProps> = ({ onNavigateHome }) => {
+  useEffect(() => {
+    window.location.replace(YOUTUBE_CHANNEL);
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4">
       <div className="max-w-md w-full text-center space-y-6">

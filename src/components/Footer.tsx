@@ -141,7 +141,16 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2 text-xs">
               {navLinks.map((link) => (
                 <li key={link.label}>
-                  <button onClick={() => onNavigate(link.page)} className="text-left hover:text-white">{link.label}</button>
+                  <button
+                    onClick={() =>
+                      link.page === 'watch'
+                        ? window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')
+                        : onNavigate(link.page)
+                    }
+                    className="text-left hover:text-white"
+                  >
+                    {link.label}
+                  </button>
                 </li>
               ))}
               <li><button onClick={onOpenVisit} className="text-left hover:text-white">Plan Your Sunday Visit</button></li>

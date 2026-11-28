@@ -326,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => handlePageClick('watch')}
+                  onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
                   className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
                     currentPage === 'watch'
                       ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-500/10'
@@ -686,7 +686,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 3. Watch Page */}
             <button
               type="button"
-              onClick={() => handlePageClick('watch')}
+              onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
               className={`px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors ${
                 currentPage === 'watch' ? 'bg-red-600 text-white' : 'text-slate-300 hover:text-white'
               }`}
