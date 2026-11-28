@@ -173,7 +173,9 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
                 <span className="text-blue-400 font-bold">Fridays @ 18:30 PM CAT</span>
                 <div className="flex items-center gap-2">
                   <a
-                    href="#sermons"
+                    href="https://www.youtube.com/@HerbertMulondo"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-white font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-500/30"
                   >
                     <Play className="w-3 h-3 fill-blue-300" />
