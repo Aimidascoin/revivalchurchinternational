@@ -93,10 +93,10 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
     }
   };
 
-  const startYocoCheckout = async (selectedFund: string) => {
+  const startYocoCheckout = async (selectedFund: string, forceOnline = false) => {
     if (submitting) return;
     setError('');
-    if (method !== 'online') {
+    if (method !== 'online' && !forceOnline) {
       setFund(selectedFund);
       return;
     }
@@ -252,10 +252,14 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setMethod('online')}
-                  className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${method === 'online' ? 'border-amber-400 bg-amber-500/15 text-white' : 'border-slate-800 text-slate-400'}`}
+                  disabled={submitting}
+                  onClick={() => {
+                    setMethod('online');
+                    void startYocoCheckout(fund, true);
+                  }}
+                  className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold disabled:opacity-60 ${method === 'online' ? 'border-amber-400 bg-amber-500/15 text-white' : 'border-slate-800 text-slate-400'}`}
                 >
-                  <DollarSign className="h-3.5 w-3.5" /> Pay with Yoco
+                  <DollarSign className="h-3.5 w-3.5" /> {submitting && method !== 'bank' ? 'Preparing…' : 'Pay with Yoco'}
                 </button>
                 <button
                   type="button"
