@@ -358,7 +358,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                       </button>
                       <button
-                        onClick={() => handlePageClick('watch', '#sermon-archive')}
+                        onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
                         className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2">
@@ -377,7 +377,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 3b. Video Sermons Dedicated Button */}
               <button
                 type="button"
-                onClick={() => handlePageClick('watch', '#sermon-archive')}
+                onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
                 className="group flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border border-blue-500/30 bg-blue-950/20 hover:bg-blue-900/30 hover:border-blue-400 shrink-0 shadow-sm"
               >
                 <div className="w-6 h-6 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
@@ -701,7 +701,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 3b. Video Sermons Button */}
             <button
               type="button"
-              onClick={() => handlePageClick('watch', '#sermon-archive')}
+              onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
               className="px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors text-slate-300 hover:text-white"
             >
               <span className="font-bold text-xs flex items-center gap-1 text-blue-400">
