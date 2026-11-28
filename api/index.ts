@@ -224,7 +224,7 @@ app.get(
         return mm ? mm[1] : null;
       });
       const cleaned = parsed.filter((x) => Boolean(x)) as string[];
-      ids = [...new Set(cleaned)].slice(0, 6);
+      ids = [...new Set(cleaned)].slice(0, 3);
     } catch {
       /* ignore and fall back below */
     }
@@ -239,6 +239,8 @@ app.get(
 
     for (const id of ids) {
       try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
         const response = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -246,7 +248,9 @@ app.get(
             context: { client: { clientName: 'WEB', clientVersion: '2.20250101.01.00' } },
             videoId: id,
           }),
+          signal: controller.signal,
         });
+        clearTimeout(timeout);
         if (!response.ok) continue;
         const payload = (await response.json()) as {
           videoDetails?: { title?: string; isLive?: boolean };
