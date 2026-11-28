@@ -241,7 +241,7 @@ export const PATHWAY_STEPS = [
     duration: 'Week 5',
     headline: 'Activated in the Holy Spirit',
     description: 'Deep dive into spiritual gifts, hearing the voice of God, praying in the Spirit, and practical demonstrations of love and divine power.',
-    actionText: 'Join Next Cohort',
+    actionText: 'Join Next Membership Class',
   },
   {
     step: 6,

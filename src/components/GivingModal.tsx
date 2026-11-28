@@ -14,14 +14,11 @@ const givingTypes = ['TITHE', 'OFFERING', 'SEED', 'PARTNER'];
 
 const amounts: Record<string, string[]> = {
   ZAR: ['100', '250', '500', '1000', '2500', '5000'],
-  USD: ['25', '50', '100', '250', '500', '1000'],
-  GBP: ['20', '50', '100', '200', '500', '1000'],
 };
 
 export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => {
   const { content } = useContent();
   const toast = useToast();
-  const [currency, setCurrency] = useState<'ZAR' | 'USD' | 'GBP'>('ZAR');
   const [fund, setFund] = useState(givingTypes[0]);
   const [amount, setAmount] = useState('500');
   const [name, setName] = useState('');
@@ -47,7 +44,7 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
     );
   }
 
-  const symbol = currency === 'ZAR' ? 'R' : currency === 'USD' ? '$' : '£';
+  const symbol = 'R';
   const bank = result?.bankingDetails ?? content.bankingDetails;
 
   const copy = async (text: string, key: string) => {
@@ -72,10 +69,6 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
     setSubmitting(true);
     try {
       if (method === 'online') {
-        if (currency !== 'ZAR') {
-          setError('Yoco accepts South African Rand only. Switch to ZAR to give by card.');
-          return;
-        }
         const response = await api.createYocoCheckout({ name, email, amount: value, fund });
         if (!response.data) throw new Error('Secure checkout could not be started.');
         setCheckout(response.data);
@@ -85,7 +78,7 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
         name,
         email,
         amount: value,
-        currency,
+        currency: 'ZAR',
         fund,
         method: 'bank',
       });
@@ -105,10 +98,6 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
     setError('');
     if (method !== 'online') {
       setFund(selectedFund);
-      return;
-    }
-    if (currency !== 'ZAR') {
-      setError('Yoco accepts South African Rand only. Switch to ZAR to give by card.');
       return;
     }
     const value = Number(amount);
@@ -172,7 +161,7 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
             <div>
               <h4 className="text-2xl font-bold text-white">Generosity Received!</h4>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-300">
-                Thank you for your pledge of <strong>{currency} {amount}</strong> to <strong>{fund}</strong>.
+                Thank you for your pledge of <strong>ZAR {amount}</strong> to <strong>{fund}</strong>.
               </p>
             </div>
             <div className="mx-auto inline-flex items-center gap-2 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-2 font-mono text-xs text-blue-300">
@@ -263,13 +252,7 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setMethod('online');
-                    if (currency !== 'ZAR') {
-                      setCurrency('ZAR');
-                      setAmount('500');
-                    }
-                  }}
+                  onClick={() => setMethod('online')}
                   className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${method === 'online' ? 'border-amber-400 bg-amber-500/15 text-white' : 'border-slate-800 text-slate-400'}`}
                 >
                   <DollarSign className="h-3.5 w-3.5" /> Pay with Yoco
@@ -298,7 +281,7 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3 text-xs font-bold text-white hover:bg-blue-500 disabled:opacity-60"
               >
                 <ShieldCheck className="h-4 w-4" />
-                {submitting ? 'Recording pledge…' : `Record ${currency} ${amount} pledge`}
+                {submitting ? 'Recording pledge…' : `Record ZAR ${amount} pledge`}
               </button>
             ) : (
               <p className="text-center text-[11px] text-slate-500">

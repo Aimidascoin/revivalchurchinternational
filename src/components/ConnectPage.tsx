@@ -119,7 +119,7 @@ export const ConnectPage: React.FC<ConnectPageProps> = ({
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-800 bg-slate-950 p-6 shadow-2xl sm:p-8">
+          <div id="leadership" className="rounded-3xl border border-slate-800 bg-slate-950 p-6 shadow-2xl sm:p-8 scroll-mt-24">
             <div className="flex flex-col gap-6 lg:flex-row-reverse lg:items-center lg:gap-8">
               <div className="flex-1 space-y-3">
                 <span className="text-xs font-mono font-bold tracking-wider uppercase text-amber-400">

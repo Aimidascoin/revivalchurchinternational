@@ -70,7 +70,7 @@ export interface GivingPayload {
   name: string;
   email: string;
   amount: number;
-  currency: 'ZAR' | 'USD' | 'GBP';
+  currency: 'ZAR';
   fund: string;
   method: 'bank' | 'online';
   note?: string;

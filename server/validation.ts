@@ -35,7 +35,7 @@ export const givingSchema = z.object({
   name,
   email,
   amount: z.coerce.number().positive('Amount must be greater than zero').max(1000000),
-  currency: z.enum(['ZAR', 'USD', 'GBP']).default('ZAR'),
+  currency: z.literal('ZAR').default('ZAR'),
   fund: z.string().trim().min(2).max(120),
   method: z.enum(['bank', 'online']).default('bank'),
   note: z.string().trim().max(1000).optional(),

@@ -47,7 +47,8 @@ describe('RCI API', () => {
   it('serves site content from a single source of truth', async () => {
     const response = await fetch(`${api}/site`);
     const body = await response.json();
-    assert.equal(body.data.campuses.length, 6);
+    assert.equal(body.data.campuses.length, 1);
+    assert.equal(body.data.campuses[0].id, 'paarl');
     assert.equal(body.data.sermons.length, 4);
   });
 

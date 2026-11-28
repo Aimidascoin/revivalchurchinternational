@@ -302,7 +302,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => handlePageClick('membership', '#register')}
                         className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
                       >
-                        <div className="font-bold text-white text-xs">Enroll in Cohort</div>
+                        <div className="font-bold text-white text-xs">Enroll in Next membership class</div>
                         <div className="text-[11px] text-slate-400">Foundations 101 &amp; V-Team</div>
                       </button>
                       <div className="border-t border-slate-800/80 my-1" />
