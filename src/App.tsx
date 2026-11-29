@@ -22,7 +22,9 @@ export default function App() {
     const hash = window.location.hash.toLowerCase().replace('#', '');
     if (hash.includes('connect')) return 'connect';
     if (hash.includes('membership')) return 'membership';
-    if (hash.includes('watch') || hash.includes('live') || hash.includes('sermons')) return 'watch';
+    // #watchlive / #live / #livestream open the RCI livestream page as an overlay
+    if (hash.includes('live')) return 'home';
+    if (hash.includes('watch') || hash.includes('sermons')) return 'watch';
     if (hash.includes('care') || hash.includes('prayer')) return 'care';
     if (hash.includes('ministr')) return 'ministries';
     if (hash.includes('campus') || hash.includes('location')) return 'campuses';
@@ -39,13 +41,21 @@ export default function App() {
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const selectedVisitCampus = 'Paarl Campus';
 
-  // Sync hash changes (e.g. browser back/forward)
+  // Sync hash changes (e.g. browser back/forward) and open the livestream
+  // page for #watchlive / #live hashes — including a direct page load.
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash.includes('live')) {
+        setIsLiveOpen(true);
+        return;
+      }
+      setIsLiveOpen(false);
       setCurrentPage(getPageFromHash());
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
   const handleNavigate = (page: AppPage) => {
@@ -54,13 +64,27 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Open the livestream page and reflect it in the URL (#watchlive).
+  const openLive = () => {
+    window.location.hash = 'watchlive';
+    setIsLiveOpen(true);
+  };
+
+  // Close the livestream page and clear its hash so it can reopen cleanly.
+  const closeLive = () => {
+    setIsLiveOpen(false);
+    if (window.location.hash.toLowerCase().includes('live')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-slate-950 text-slate-100 flex flex-col selection:bg-blue-600 selection:text-white">
       {/* Top Navigation Bar with Multi-Page Routing */}
       <Navbar
         currentPage={currentPage}
         onNavigate={handleNavigate}
-        onOpenLive={() => setIsLiveOpen(true)}
+        onOpenLive={openLive}
         onOpenGive={() => setIsGiveOpen(true)}
         onOpenVisit={() => setIsVisitOpen(true)}
         onOpenPrayer={() => setIsPrayerOpen(true)}
@@ -72,7 +96,7 @@ export default function App() {
         {currentPage === 'home' && (
           <HomePage
             onNavigate={handleNavigate}
-            onOpenLive={() => setIsLiveOpen(true)}
+            onOpenLive={openLive}
             onOpenVisit={() => setIsVisitOpen(true)}
             onOpenPrayer={() => setIsPrayerOpen(true)}
             onOpenGive={() => setIsGiveOpen(true)}
@@ -121,7 +145,7 @@ export default function App() {
         {currentPage === 'campuses' && (
           <CampusesPage
             onNavigateHome={() => handleNavigate('home')}
-            onOpenLive={() => handleNavigate('watch')}
+            onOpenLive={openLive}
           />
         )}
 
@@ -166,7 +190,7 @@ export default function App() {
 
       <LiveStreamModal
         isOpen={isLiveOpen}
-        onClose={() => setIsLiveOpen(false)}
+        onClose={closeLive}
         onOpenGive={() => {
           setIsLiveOpen(false);
           handleNavigate('give');
