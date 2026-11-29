@@ -30,11 +30,15 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
   const [volunteerName, setVolunteerName] = useState('');
   const [volunteerEmail, setVolunteerEmail] = useState('');
   const [volunteerPhone, setVolunteerPhone] = useState('');
-  const [volunteerMinistry, setVolunteerMinistry] = useState('Unstoppablegenr (Youth & Young adults)');
+  const [volunteerMinistry, setVolunteerMinistry] = useState('Unstoppablegenr');
   const [volunteerCampus, setVolunteerCampus] = useState('Paarl');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const scrollToVolunteer = () => {
+    document.getElementById('volunteer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const { content } = useContent();
   const toast = useToast();
 
@@ -134,12 +138,13 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
               >
                 Browse Ministries
               </a>
-              <a
-                href="#volunteer"
-                className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition-all"
+              <button
+                type="button"
+                onClick={scrollToVolunteer}
+                className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700 transition-all cursor-pointer"
               >
                 Join a Serving Team
-              </a>
+              </button>
             </div>
           </div>
         </div>
@@ -181,10 +186,10 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
                     <Play className="w-3 h-3 fill-blue-300" />
                     <span>Video Sermons</span>
                   </a>
-                  <a href="#volunteer" className="text-white hover:text-blue-300 flex items-center gap-1 font-bold">
+                  <button type="button" onClick={scrollToVolunteer} className="text-white hover:text-blue-300 flex items-center gap-1 font-bold cursor-pointer">
                     <span>Connect with Unstoppablegenr</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
@@ -284,12 +289,13 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
                 </div>
 
                 <div className="pt-3 border-t border-slate-800">
-                  <a
-                    href="#volunteer"
-                    className="w-full text-center py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-blue-600 text-slate-200 hover:text-white text-xs font-bold block transition-colors"
+                  <button
+                    type="button"
+                    onClick={scrollToVolunteer}
+                    className="w-full text-center py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-blue-600 text-slate-200 hover:text-white text-xs font-bold block transition-colors cursor-pointer"
                   >
                     Connect with this Ministry
-                  </a>
+                  </button>
                 </div>
               </div>
             ))}

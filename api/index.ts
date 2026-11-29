@@ -81,7 +81,7 @@ const SITE_DATA = {
       "category": "Music & Adoration",
       "tagline": "Prophetic Psalmists Ushering in Heavenly Glory",
       "description": "A dynamic company of vocalists, musicians, and songwriters ministering in spontaneous prophetic worship, breakthrough praise, and intimate adoration.",
-      "meetingTime": "Thursday Rehearsals & Weekend Services",
+      "meetingTime": "Sundays & Special Conferences",
       "leader": "",
       "badges": [
         "Prophetic Sound",
@@ -123,7 +123,7 @@ const SITE_DATA = {
       "category": "Theological & Apostolic Training",
       "tagline": "Equipping Saints for Signs, Wonders & Ministry",
       "description": "Deep immersion in new-creation theology, the finished work of Christ, hearing God’s voice, healing miracles, and marketplace dominion.",
-      "meetingTime": "Trimester Cohorts (In-Person & Online Certification)",
+      "meetingTime": "Online & Retreats",
       "leader": "",
       "badges": [
         "Biblical Diploma",
@@ -165,7 +165,7 @@ const SITE_DATA = {
       "category": "Community Life & eGroups",
       "tagline": "Life-Giving Fellowships in Living Rooms & Zoom",
       "description": "Mid-week small group hubs meeting across suburbs and online to study the Word, pray, break bread, and build enduring covenant brotherhood.",
-      "meetingTime": "Tuesdays & Wednesdays @ 19:00 PM",
+      "meetingTime": "Wednesdays @ 19:00 PM",
       "leader": "",
       "badges": [
         "Suburban Hubs",
