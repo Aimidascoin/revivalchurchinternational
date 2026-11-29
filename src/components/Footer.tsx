@@ -187,8 +187,6 @@ export const Footer: React.FC<FooterProps> = ({
             <button onClick={() => setPanel('privacy')} className="hover:text-slate-300">Privacy Policy</button>
             <span aria-hidden="true">·</span>
             <button onClick={() => setPanel('terms')} className="hover:text-slate-300">Terms of Use</button>
-            <span aria-hidden="true">·</span>
-            <span>Sandton · Cape Town · London · Atlanta</span>
           </div>
         </div>
       </div>

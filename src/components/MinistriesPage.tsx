@@ -72,7 +72,7 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
         name: volunteerName,
         email: volunteerEmail,
         subject: `Ministry Placement — ${volunteerMinistry} (${volunteerCampus})`,
-        message: `Phone: ${volunteerPhone || 'not provided'}. I would like to serve in ${volunteerMinistry}.`,
+        message: `Campus: ${volunteerCampus}\nMinistry of Interest: ${volunteerMinistry}\nMobile / WhatsApp: ${volunteerPhone || 'not provided'}\n\nI would like to serve in ${volunteerMinistry}.`,
       });
       setIsSubmitted(true);
       toast('Your ministry application has been received.');
