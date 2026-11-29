@@ -25,6 +25,10 @@ const envId = (import.meta.env.VITE_YOUTUBE_LIVE_ID as string | undefined)?.trim
 const envKey = (import.meta.env.VITE_YOUTUBE_API_KEY as string | undefined)?.trim();
 const apiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim()?.replace(/\/$/, '');
 
+/** Min gap between browser-side "is it really offline?" re-checks. */
+const OFFLINE_RECHECK_MS = 120_000;
+let lastOfflineProbeAt = 0;
+
 /** Resolved at runtime: env var, then backend discovery, then committed default. */
 let resolvedVideoId = envId && envId.length > 0 ? envId : LIVE_STREAM.youtubeId;
 
@@ -80,13 +84,36 @@ export const fetchLiveStatus = async (): Promise<LiveStatus> => {
         const data = payload?.data;
         if (data?.videoId) {
           resolvedVideoId = data.videoId;
-          return {
+          const backendStatus: LiveStatus = {
             isLive: data.isLive === true,
             viewers: typeof data.viewers === 'number' ? data.viewers : null,
             title: typeof data.title === 'string' ? data.title : null,
             startedAt: null,
             degraded: data.degraded === true,
           };
+          if (backendStatus.isLive) return backendStatus;
+
+          // The server's IP receives stripped responses from YouTube, so an
+          // "offline" verdict is re-checked from the visitor's own browser,
+          // where the IFrame API reports the real isLive flag (a scheduled or
+          // ended broadcast still reads false here, so a positive is trusted).
+          // The re-check is throttled: confirming "offline" costs a hidden
+          // player, and the shared poll runs every 45s.
+          const now = Date.now();
+          if (now - lastOfflineProbeAt >= OFFLINE_RECHECK_MS) {
+            lastOfflineProbeAt = now;
+            const browserStatus = await fetchIframeStatus(data.videoId);
+            if (browserStatus?.isLive) {
+              return {
+                isLive: true,
+                viewers: browserStatus.viewers,
+                title: browserStatus.title ?? backendStatus.title,
+                startedAt: null,
+                degraded: false,
+              };
+            }
+          }
+          return backendStatus;
         }
       }
     } catch {

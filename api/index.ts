@@ -595,74 +595,131 @@ app.post(
   }),
 );
 
-/** Resolve the current (or most recent) YouTube broadcast for the RCI channel. */
+type LiveVideoDetails = {
+  videoId?: string;
+  title?: string;
+  isLive?: boolean;
+  isUpcoming?: boolean;
+  viewCount?: string;
+};
+
+/** Returns the JSON object that follows `marker` in `html` (brace-matched). */
+const extractJsonObject = (html: string, marker: string): string | null => {
+  const at = html.indexOf(marker);
+  if (at === -1) return null;
+  const begin = at + marker.length;
+  if (html[begin] !== '{') return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = begin; i < html.length; i += 1) {
+    const char = html[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === '{') depth += 1;
+    else if (char === '}') {
+      depth -= 1;
+      if (depth === 0) return html.slice(begin, i + 1);
+    }
+  }
+  return null;
+};
+
+/**
+ * Resolve the current (or most recent) YouTube broadcast for the RCI channel.
+ *
+ * The channel's `/live` page is the one YouTube surface that ships complete
+ * `videoDetails` (`isLive`, videoId, title, viewCount) to datacenter IPs: the
+ * InnerTube player endpoint and the watch page both come back stripped from
+ * Vercel, which made a live stream read as offline while it was on air.
+ */
 app.get(
   '/api/youtube/live',
-  asyncRoute(async (_req, res) => {
+  asyncRoute(async (req, res) => {
     const channelId = 'UCbGifC5lu_2eGkA1SUfryUQ';
-    let ids: string[] = [];
-    try {
-      const rss = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
-        headers: { 'User-Agent': 'Mozilla/5.0' },
-      });
-      const xml = await rss.text();
-      const re = /<yt:videoId>([^<]+)<\/yt:videoId>/g;
-      const matches = xml.match(re) || [];
-      const parsed = matches.map((m) => {
-        const mm = m.match(/<yt:videoId>([^<]+)<\/yt:videoId>/);
-        return mm ? mm[1] : null;
-      });
-      const cleaned = parsed.filter((x) => Boolean(x)) as string[];
-      ids = [...new Set(cleaned)].slice(0, 3);
-    } catch {
-      /* ignore and fall back below */
-    }
+    const debug: Record<string, unknown> = {};
+    // Server IPs receive stripped/challenged responses unless a browser-like
+    // identity is sent — every YouTube fetch below uses these headers.
+    const browserHeaders = {
+      'User-Agent':
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'Accept-Language': 'en-US,en;q=0.9',
+    };
 
     const envId = (process.env.VITE_YOUTUBE_LIVE_ID || '').trim();
-    if (ids.length === 0 && envId) ids = [envId];
-
-    let videoId = ids[0] || envId || '';
+    let videoId = '';
     let isLive = false;
     let title: string | null = null;
     let viewers: number | null = null;
+    let degraded = false;
 
-    for (const id of ids) {
+    // 1) Channel /live page — the authoritative live flag.
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6000);
+      const response = await fetch(`https://www.youtube.com/channel/${channelId}/live`, {
+        headers: { ...browserHeaders, Accept: 'text/html' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      const html = await response.text();
+      const block = extractJsonObject(html, '"videoDetails":');
+      let details: LiveVideoDetails | null = null;
+      if (block) {
+        try {
+          details = JSON.parse(block) as LiveVideoDetails;
+        } catch (error) {
+          debug.parse = String(error);
+        }
+      }
+      debug.livePage = {
+        status: response.status,
+        bytes: html.length,
+        hasDetails: Boolean(details),
+        isLive: details?.isLive ?? null,
+        isUpcoming: details?.isUpcoming ?? null,
+      };
+      // The page names the channel's active broadcast (live or scheduled):
+      // adopt its id either way, but only an explicit isLive reads as on-air.
+      if (details?.videoId) {
+        videoId = details.videoId;
+        title = details.title ?? null;
+        isLive = details.isLive === true;
+        if (isLive) {
+          const raw = Number(details.viewCount);
+          viewers = Number.isFinite(raw) ? raw : null;
+        }
+      }
+    } catch (error) {
+      degraded = true;
+      debug.livePage = { error: String(error) };
+    }
+
+    // 2) Offline (or the /live page could not be read): fall back to the RSS
+    //    feed for the most recent broadcast id and title.
+    if (!videoId) {
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
-        const response = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            context: { client: { clientName: 'WEB', clientVersion: '2.20250101.01.00' } },
-            videoId: id,
-          }),
+        const timeout = setTimeout(() => controller.abort(), 4000);
+        const rss = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+          headers: browserHeaders,
           signal: controller.signal,
         });
         clearTimeout(timeout);
-        if (!response.ok) continue;
-        const payload = (await response.json()) as {
-          videoDetails?: { title?: string; isLive?: boolean };
-          microformat?: {
-            playerMicroformatRenderer?: {
-              liveBroadcastDetails?: { isLiveNow?: boolean; concurrentViewers?: string };
-            };
-          };
-        };
-        if (!title) title = payload.videoDetails?.title ?? null;
-        const live =
-          payload.videoDetails?.isLive === true ||
-          payload.microformat?.playerMicroformatRenderer?.liveBroadcastDetails?.isLiveNow === true;
-        if (live) {
-          videoId = id;
-          isLive = true;
-          title = payload.videoDetails?.title ?? title;
-          const raw = Number(payload.microformat?.playerMicroformatRenderer?.liveBroadcastDetails?.concurrentViewers);
-          viewers = Number.isFinite(raw) ? raw : null;
-          break;
-        }
-      } catch {
-        /* try the next candidate */
+        const xml = await rss.text();
+        const firstEntry = xml.split('<entry>')[1] ?? '';
+        const rssId = firstEntry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] ?? '';
+        const rssTitle = firstEntry.match(/<media:title>([^<]*)<\/media:title>/)?.[1] ?? null;
+        debug.rss = { status: rss.status, found: Boolean(rssId) };
+        videoId = rssId;
+        if (!title) title = rssTitle;
+      } catch (error) {
+        debug.rss = { error: String(error) };
       }
     }
 
@@ -670,7 +727,8 @@ app.get(
 
     res.json({
       ok: true,
-      data: { videoId, isLive, title, viewers, degraded: false },
+      data: { videoId, isLive, title, viewers, degraded },
+      ...(req.query.debug !== undefined ? { debug } : {}),
     });
   }),
 );
