@@ -16,12 +16,115 @@ const HEAR_OPTIONS = [
   'Other',
 ];
 
+const DIAL_CODES = [
+  { code: '+27', label: 'South Africa +27' },
+  { code: '+264', label: 'Namibia +264' },
+  { code: '+267', label: 'Botswana +267' },
+  { code: '+263', label: 'Zimbabwe +263' },
+  { code: '+260', label: 'Zambia +260' },
+  { code: '+258', label: 'Mozambique +258' },
+  { code: '+244', label: 'Angola +244' },
+  { code: '+266', label: 'Lesotho +266' },
+  { code: '+268', label: 'Eswatini +268' },
+  { code: '+265', label: 'Malawi +265' },
+  { code: '+255', label: 'Tanzania +255' },
+  { code: '+254', label: 'Kenya +254' },
+  { code: '+256', label: 'Uganda +256' },
+  { code: '+250', label: 'Rwanda +250' },
+  { code: '+257', label: 'Burundi +257' },
+  { code: '+251', label: 'Ethiopia +251' },
+  { code: '+233', label: 'Ghana +233' },
+  { code: '+234', label: 'Nigeria +234' },
+  { code: '+237', label: 'Cameroon +237' },
+  { code: '+243', label: 'DR Congo +243' },
+  { code: '+242', label: 'Congo +242' },
+  { code: '+20', label: 'Egypt +20' },
+  { code: '+212', label: 'Morocco +212' },
+  { code: '+216', label: 'Tunisia +216' },
+  { code: '+213', label: 'Algeria +213' },
+  { code: '+218', label: 'Libya +218' },
+  { code: '+221', label: 'Senegal +221' },
+  { code: '+225', label: 'Ivory Coast +225' },
+  { code: '+223', label: 'Mali +223' },
+  { code: '+226', label: 'Burkina Faso +226' },
+  { code: '+227', label: 'Niger +227' },
+  { code: '+228', label: 'Togo +228' },
+  { code: '+229', label: 'Benin +229' },
+  { code: '+224', label: 'Guinea +224' },
+  { code: '+232', label: 'Sierra Leone +232' },
+  { code: '+231', label: 'Liberia +231' },
+  { code: '+220', label: 'Gambia +220' },
+  { code: '+230', label: 'Mauritius +230' },
+  { code: '+248', label: 'Seychelles +248' },
+  { code: '+261', label: 'Madagascar +261' },
+  { code: '+44', label: 'United Kingdom +44' },
+  { code: '+353', label: 'Ireland +353' },
+  { code: '+33', label: 'France +33' },
+  { code: '+49', label: 'Germany +49' },
+  { code: '+31', label: 'Netherlands +31' },
+  { code: '+32', label: 'Belgium +32' },
+  { code: '+41', label: 'Switzerland +41' },
+  { code: '+43', label: 'Austria +43' },
+  { code: '+39', label: 'Italy +39' },
+  { code: '+34', label: 'Spain +34' },
+  { code: '+351', label: 'Portugal +351' },
+  { code: '+30', label: 'Greece +30' },
+  { code: '+48', label: 'Poland +48' },
+  { code: '+46', label: 'Sweden +46' },
+  { code: '+47', label: 'Norway +47' },
+  { code: '+45', label: 'Denmark +45' },
+  { code: '+358', label: 'Finland +358' },
+  { code: '+420', label: 'Czech Republic +420' },
+  { code: '+36', label: 'Hungary +36' },
+  { code: '+40', label: 'Romania +40' },
+  { code: '+359', label: 'Bulgaria +359' },
+  { code: '+380', label: 'Ukraine +380' },
+  { code: '+7', label: 'Russia +7' },
+  { code: '+90', label: 'Turkey +90' },
+  { code: '+972', label: 'Israel +972' },
+  { code: '+971', label: 'UAE +971' },
+  { code: '+966', label: 'Saudi Arabia +966' },
+  { code: '+974', label: 'Qatar +974' },
+  { code: '+965', label: 'Kuwait +965' },
+  { code: '+973', label: 'Bahrain +973' },
+  { code: '+968', label: 'Oman +968' },
+  { code: '+962', label: 'Jordan +962' },
+  { code: '+961', label: 'Lebanon +961' },
+  { code: '+91', label: 'India +91' },
+  { code: '+92', label: 'Pakistan +92' },
+  { code: '+880', label: 'Bangladesh +880' },
+  { code: '+94', label: 'Sri Lanka +94' },
+  { code: '+977', label: 'Nepal +977' },
+  { code: '+86', label: 'China +86' },
+  { code: '+81', label: 'Japan +81' },
+  { code: '+82', label: 'South Korea +82' },
+  { code: '+65', label: 'Singapore +65' },
+  { code: '+60', label: 'Malaysia +60' },
+  { code: '+62', label: 'Indonesia +62' },
+  { code: '+66', label: 'Thailand +66' },
+  { code: '+84', label: 'Vietnam +84' },
+  { code: '+63', label: 'Philippines +63' },
+  { code: '+61', label: 'Australia +61' },
+  { code: '+64', label: 'New Zealand +64' },
+  { code: '+1', label: 'United States / Canada +1' },
+  { code: '+52', label: 'Mexico +52' },
+  { code: '+55', label: 'Brazil +55' },
+  { code: '+54', label: 'Argentina +54' },
+  { code: '+56', label: 'Chile +56' },
+  { code: '+57', label: 'Colombia +57' },
+  { code: '+51', label: 'Peru +51' },
+  { code: '+876', label: 'Jamaica +876' },
+  { code: '+868', label: 'Trinidad & Tobago +868' },
+  { code: '+246', label: 'Barbados +246' },
+];
+
 interface FormState {
   title: string;
   firstName: string;
   lastName: string;
   gender: string;
   email: string;
+  dialCode: string;
   mobile: string;
   nationality: string;
   street: string;
@@ -40,6 +143,7 @@ const initialState: FormState = {
   lastName: '',
   gender: '',
   email: '',
+  dialCode: '+27',
   mobile: '',
   nationality: '',
   street: '',
@@ -102,7 +206,7 @@ export const MembershipApplicationForm: React.FC = () => {
         `Last Name: ${form.lastName}`,
         `Gender: ${form.gender}`,
         `Email: ${form.email}`,
-        `Mobile: +27 ${form.mobile}`,
+        `Mobile: ${form.dialCode} ${form.mobile}`,
         `Nationality: ${form.nationality || 'N/A'}`,
         `Address: ${form.street}, ${form.city}, ${form.province}, ${form.postal}, ${form.country}`,
         `Existing Member: ${form.isMember}`,
@@ -161,7 +265,7 @@ export const MembershipApplicationForm: React.FC = () => {
           <div><span className="text-slate-400">Name:</span> <span className="text-white font-semibold">{form.title} {form.firstName} {form.lastName}</span></div>
           <div><span className="text-slate-400">Gender:</span> <span className="text-white font-semibold">{form.gender}</span></div>
           <div><span className="text-slate-400">Email:</span> <span className="text-white font-semibold">{form.email}</span></div>
-          <div><span className="text-slate-400">Mobile:</span> <span className="text-white font-semibold">+27 {form.mobile}</span></div>
+          <div><span className="text-slate-400">Mobile:</span> <span className="text-white font-semibold">{form.dialCode} {form.mobile}</span></div>
           <div><span className="text-slate-400">Nationality:</span> <span className="text-white font-semibold">{form.nationality || 'N/A'}</span></div>
           <div className="sm:col-span-2"><span className="text-slate-400">Address:</span> <span className="text-white font-semibold">{form.street}, {form.city}, {form.province}, {form.postal}, {form.country}</span></div>
           <div><span className="text-slate-400">Existing Member:</span> <span className="text-white font-semibold">{form.isMember}</span></div>
@@ -267,7 +371,16 @@ export const MembershipApplicationForm: React.FC = () => {
         <div>
           <label className="block text-xs font-semibold text-slate-300 mb-1">Mobile Number *</label>
           <div className="flex items-center gap-2">
-            <span className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2.5 text-xs text-slate-300">+27</span>
+            <select
+              aria-label="Mobile country code"
+              value={form.dialCode}
+              onChange={(e) => update('dialCode', e.target.value)}
+              className="max-w-[11rem] rounded-xl border border-slate-800 bg-slate-900 px-2 py-2.5 text-xs text-slate-200"
+            >
+              {DIAL_CODES.map((item) => (
+                <option key={item.code} value={item.code}>{item.label}</option>
+              ))}
+            </select>
             <input
               type="tel"
               required

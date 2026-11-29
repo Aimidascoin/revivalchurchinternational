@@ -6,7 +6,6 @@ import {
   Download,
   ChevronDown,
   ArrowRight,
-  Play,
   Home,
 } from 'lucide-react';
 import { LiveIndicator } from './LiveIndicator';
@@ -333,7 +332,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <button
                   type="button"
-                  onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
+                  onClick={onOpenLive}
                   className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
                     currentPage === 'watch'
                       ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-500/10'
@@ -364,41 +363,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <span>4K Live Altar Broadcast</span>
                         <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
                       </button>
-                      <button
-                        onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Play className="w-3.5 h-3.5 fill-blue-400 text-blue-400 shrink-0" />
-                          <div>
-                            <div className="font-bold text-white text-xs">Video Sermons</div>
-                            <div className="text-[11px] text-slate-400">Watch on-demand video messages</div>
-                          </div>
-                        </div>
-                      </button>
                     </div>
                   </div>
                 )}
               </div>
-
-              {/* 3b. Video Sermons Dedicated Button */}
-              <button
-                type="button"
-                onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
-                className="group flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border border-blue-500/30 bg-blue-950/20 hover:bg-blue-900/30 hover:border-blue-400 shrink-0 shadow-sm"
-              >
-                <div className="w-6 h-6 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Play className="w-3 h-3 fill-blue-400 text-blue-400" />
-                </div>
-                <div className="flex flex-col leading-none">
-                  <span className="text-xs xl:text-sm font-bold text-white group-hover:text-blue-200 transition-colors">
-                    Video Sermons
-                  </span>
-                  <span className="text-[10px] text-blue-300 font-normal mt-0.5 whitespace-nowrap">
-                    On-Demand
-                  </span>
-                </div>
-              </button>
 
               {/* 4. Care Page */}
               <div
@@ -693,7 +661,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* 3. Watch Page */}
             <button
               type="button"
-              onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
+              onClick={onOpenLive}
               className={`px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors ${
                 currentPage === 'watch' ? 'bg-red-600 text-white' : 'text-slate-300 hover:text-white'
               }`}
@@ -703,19 +671,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
               </span>
               <span className="text-[9px] opacity-80">Live Stream</span>
-            </button>
-
-            {/* 3b. Video Sermons Button */}
-            <button
-              type="button"
-              onClick={() => window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')}
-              className="px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors text-slate-300 hover:text-white"
-            >
-              <span className="font-bold text-xs flex items-center gap-1 text-blue-400">
-                <Play className="w-3 h-3 fill-blue-400 text-blue-400" />
-                Video Sermons
-              </span>
-              <span className="text-[9px] opacity-80">On-Demand</span>
             </button>
 
             {/* 4. Care Page */}
