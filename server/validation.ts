@@ -32,8 +32,9 @@ export const visitSchema = z.object({
 });
 
 export const givingSchema = z.object({
-  name,
-  email,
+  // Name and email are optional across all giving flows — amount is enough.
+  name: z.string().trim().max(120).optional(),
+  email: optionalEmail,
   amount: z.coerce.number().positive('Amount must be greater than zero').max(1000000),
   currency: z.literal('ZAR').default('ZAR'),
   fund: z.string().trim().min(2).max(120),

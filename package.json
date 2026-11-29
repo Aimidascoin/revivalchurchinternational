@@ -13,7 +13,8 @@
     "start": "cross-env NODE_ENV=production tsx server/index.ts",
     "lint": "tsc --noEmit",
     "clean": "rm -rf dist server/data/*.json",
-    "test": "node --import tsx --test server/*.test.ts"
+    "test": "node --import tsx --test server/*.test.ts",
+    "sync:api": "node --import tsx scripts/sync-api-data.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
