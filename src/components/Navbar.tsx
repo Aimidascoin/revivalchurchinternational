@@ -12,7 +12,7 @@ import {
 import { LiveIndicator } from './LiveIndicator';
 import { useLiveStatus } from '../lib/liveStream';
 
-export type AppPage = 'home' | 'connect' | 'membership' | 'watch' | 'care' | 'ministries' | 'campuses' | 'give';
+export type AppPage = 'home' | 'connect' | 'membership' | 'watch' | 'care' | 'ministries' | 'campuses' | 'give' | 'contact';
 
 interface NavbarProps {
   currentPage: AppPage;
@@ -113,6 +113,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Download className="w-3 h-3 text-blue-300 shrink-0" />
               <span>Download Files</span>
+            </button>
+            <span className="text-slate-600 hidden sm:inline">|</span>
+            <button
+              onClick={() => handlePageClick('contact')}
+              className="hover:text-blue-300 transition-colors hidden sm:flex items-center gap-1 cursor-pointer text-xs"
+            >
+              <span>Contact Us</span>
             </button>
             <span className="text-slate-600 hidden sm:inline">|</span>
             <button

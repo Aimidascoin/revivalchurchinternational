@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import nodemailer from 'nodemailer';
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import { config } from './config';
 import type { RawBodyRequest } from './index';
@@ -58,6 +59,54 @@ const contentByKey: Record<string, unknown> = {
 
 export const apiRouter = Router();
 
+/** Delivers a message to the church office inbox via Resend (preferred) or SMTP. */
+async function deliverEmail(subject: string, text: string, replyTo?: string) {
+  if (config.resendApiKey) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${config.resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'RCI Website <noreply@revivalchurchinternational.co.za>',
+          to: [config.contactEmail],
+          subject,
+          text,
+          reply_to: replyTo,
+        }),
+      });
+      if (response.ok) return;
+      console.error('[email] Resend rejected request:', response.status, await response.text());
+    } catch (error) {
+      console.error('[email] Resend delivery failed', error);
+    }
+  }
+
+  // Fallback: SMTP (if configured).
+  if (config.smtpHost && config.smtpUser && config.smtpPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: config.smtpHost,
+        port: config.smtpPort,
+        secure: config.smtpSecure,
+        auth: { user: config.smtpUser, pass: config.smtpPass },
+      });
+      await transporter.sendMail({
+        from: `"RCI Website" <${config.smtpUser}>`,
+        to: config.contactEmail,
+        replyTo: replyTo,
+        subject,
+        text,
+      });
+    } catch (error) {
+      console.error('[email] SMTP delivery failed', error);
+    }
+  }
+
+}
+
 apiRouter.get('/health', (_req, res) => {
   res.json({
     ok: true,
@@ -97,6 +146,13 @@ apiRouter.post('/prayer-requests', formLimit, asyncRoute(async (req, res) => {
     return;
   }
   const record = await create('prayerRequests', parsed.data);
+
+  await deliverEmail(
+    `[RCI Prayer Request] ${parsed.data.category}`,
+    `Name: ${parsed.data.name}\nEmail: ${parsed.data.email || 'N/A'}\nPhone: ${parsed.data.phone || 'N/A'}\nCategory: ${parsed.data.category}\nCampus: ${parsed.data.campus || 'N/A'}\n\n${parsed.data.details}`,
+    parsed.data.email || undefined,
+  );
+
   res.status(201).json({
     ok: true,
     data: { id: record.id, receivedAt: record.createdAt },
@@ -298,6 +354,13 @@ apiRouter.post('/contact', formLimit, asyncRoute(async (req, res) => {
     return;
   }
   const record = await create('contacts', parsed.data);
+
+  await deliverEmail(
+    `[RCI Website] ${parsed.data.subject}`,
+    `Name: ${parsed.data.name}\nEmail: ${parsed.data.email}\n\n${parsed.data.message}`,
+    parsed.data.email,
+  );
+
   res.status(201).json({
     ok: true,
     data: { id: record.id, receivedAt: record.createdAt },
@@ -318,6 +381,12 @@ apiRouter.post('/newsletter', formLimit, asyncRoute(async (req, res) => {
     return;
   }
   await create('newsletter', { email });
+
+  await deliverEmail(
+    '[RCI Newsletter] New subscriber',
+    `New newsletter subscriber: ${email}`,
+  );
+
   res.status(201).json({ ok: true, message: 'You have joined the RCI prayer newsletter.' });
 }));
 

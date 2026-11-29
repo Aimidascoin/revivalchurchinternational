@@ -86,6 +86,7 @@ export const Footer: React.FC<FooterProps> = ({
     { label: 'Sermon Library & Podcasts', page: 'watch' },
     { label: 'Discipleship Pathway 101', page: 'membership' },
     { label: 'Conferences & Events', page: 'home' },
+    { label: 'Contact Us', page: 'contact' },
   ];
 
   return (

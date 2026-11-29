@@ -1,4 +1,5 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
+import nodemailer from 'nodemailer';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -53,7 +54,7 @@ const SITE_DATA = {
       "tagline": "A Firebrand Generation Carrying Supernatural Power",
       "description": "Igniting teenagers, university students, and young professionals with uncompromised faith, passionate worship, and divine kingdom purpose.",
       "meetingTime": "Friday Nights 18:30 PM & Campus Rallies",
-      "leader": "Pastor Joshua Ndlovu",
+      "leader": "",
       "badges": [
         "Campus Rallies",
         "Creative Arts",
@@ -67,7 +68,7 @@ const SITE_DATA = {
       "tagline": "Gatekeepers of the Lord’s Sanctuary & Divine Order",
       "description": "Welcoming worshippers with heavenly warmth, maintaining sanctuary reverence and order, assisting guests, and facilitating seamless services.",
       "meetingTime": "Sundays & Special Conferences",
-      "leader": "Head Deacon Mark Sithole",
+      "leader": "",
       "badges": [
         "Sanctuary Protocols",
         "VIP Greeting",
@@ -81,7 +82,7 @@ const SITE_DATA = {
       "tagline": "Prophetic Psalmists Ushering in Heavenly Glory",
       "description": "A dynamic company of vocalists, musicians, and songwriters ministering in spontaneous prophetic worship, breakthrough praise, and intimate adoration.",
       "meetingTime": "Thursday Rehearsals & Weekend Services",
-      "leader": "Minister Caleb Meyer",
+      "leader": "",
       "badges": [
         "Prophetic Sound",
         "Choir & Band",
@@ -95,7 +96,7 @@ const SITE_DATA = {
       "tagline": "Daughters of the King Crowned in Grace & Power",
       "description": "A royal sisterhood of kingdom women walking in virtuous identity, prophetic intercession, family restoration, and entrepreneurial excellence.",
       "meetingTime": "Monthly Queen Summits & Weekly Sisterhood Circles",
-      "leader": "Pastor Shelma Mulondo",
+      "leader": "",
       "badges": [
         "Royal Sisterhood",
         "Annual Grace Conference",
@@ -109,7 +110,7 @@ const SITE_DATA = {
       "tagline": "Raising Tomorrow’s Champions in Kingdom Truth",
       "description": "Safe, age-tailored environments where toddlers to pre-teens experience God’s love through illustrated Bible lessons, worship, and scripture memory.",
       "meetingTime": "Every Sunday during Morning Services",
-      "leader": "Sister Rachel Adams & Certified Teachers",
+      "leader": "",
       "badges": [
         "Secure Check-in",
         "Illustrated Bible",
@@ -123,7 +124,7 @@ const SITE_DATA = {
       "tagline": "Equipping Saints for Signs, Wonders & Ministry",
       "description": "Deep immersion in new-creation theology, the finished work of Christ, hearing God’s voice, healing miracles, and marketplace dominion.",
       "meetingTime": "Trimester Cohorts (In-Person & Online Certification)",
-      "leader": "Prophet Herbert Mulondo & Faculty Deans",
+      "leader": "",
       "badges": [
         "Biblical Diploma",
         "Miracle Impartation",
@@ -137,7 +138,7 @@ const SITE_DATA = {
       "tagline": "Demonstrating the Tangible Compassion of Jesus",
       "description": "Our dedicated humanitarian foundation reaching underprivileged families with monthly food hampers, educational bursaries, emergency shelters, and medical aid.",
       "meetingTime": "Weekly Food Distribution & Community Outreaches",
-      "leader": "Foundation Directorate & Compassion Deacons",
+      "leader": "",
       "badges": [
         "Food Banking",
         "Educational Bursaries",
@@ -151,7 +152,7 @@ const SITE_DATA = {
       "tagline": "Full of Good Works and Charitable Deeds (Acts 9:36)",
       "description": "Providing clothing, blankets, baby care bundles, and vocational tailoring/sewing training to widows, single mothers, and vulnerable community members.",
       "meetingTime": "Wednesdays & First Saturdays of the Month",
-      "leader": "Sister Tabitha Dlamini & Welfare Team",
+      "leader": "",
       "badges": [
         "Clothing Care",
         "Widows Support",
@@ -165,7 +166,7 @@ const SITE_DATA = {
       "tagline": "Life-Giving Fellowships in Living Rooms & Zoom",
       "description": "Mid-week small group hubs meeting across suburbs and online to study the Word, pray, break bread, and build enduring covenant brotherhood.",
       "meetingTime": "Tuesdays & Wednesdays @ 19:00 PM",
-      "leader": "Pastoral Oversight & Cell Leaders",
+      "leader": "",
       "badges": [
         "Suburban Hubs",
         "Virtual eGroups",
@@ -179,7 +180,7 @@ const SITE_DATA = {
       "tagline": "Broadcasting the Gospel to the Ends of the Earth",
       "description": "Operating 4K camera robotics, multi-track audio consoles, live satellite streaming, video editing, social media distribution, and lighting design.",
       "meetingTime": "Production Rotas for Live Services & Broadcasts",
-      "leader": "Director Daniel Sterling",
+      "leader": "",
       "badges": [
         "4K Broadcast",
         "Livestream Engineering",
@@ -192,8 +193,8 @@ const SITE_DATA = {
       "category": "Men",
       "tagline": "Courageous Men of Valor Standing in Authority",
       "description": "Forging godly brotherhood, priestly fathers, and visionary business leaders through men’s fire camps, accountability roundtables, and prayer vigils.",
-      "meetingTime": "Monthly Men’s Breakfasts & Saturday Huddles",
-      "leader": "Elder Kevin Ndlovu & Men’s Council",
+      "meetingTime": "",
+      "leader": "",
       "badges": [
         "Spiritual Chivalry",
         "Kingdom Fathers",
@@ -403,6 +404,13 @@ const allowedOrigins = (process.env.ALLOWED_ORIGIN ??
   .filter(Boolean);
 const yocoSecretKey = process.env.YOCO_SECRET_KEY ?? '';
 const yocoWebhookSecret = process.env.YOCO_WEBHOOK_SECRET ?? '';
+const contactEmail = process.env.CONTACT_EMAIL ?? 'revivalofficepaarl@gmail.com';
+const smtpHost = process.env.SMTP_HOST ?? '';
+const smtpPort = Number(process.env.SMTP_PORT ?? 587);
+const smtpSecure = process.env.SMTP_SECURE === 'true';
+const smtpUser = process.env.SMTP_USER ?? '';
+const smtpPass = process.env.SMTP_PASS ?? '';
+const resendApiKey = process.env.RESEND_API_KEY ?? '';
 
 const app = express();
 app.disable('x-powered-by');
@@ -422,6 +430,52 @@ const asyncRoute =
   (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(handler(req, res)).catch(next);
   };
+
+async function deliverEmail(subject: string, text: string, replyTo?: string) {
+  if (resendApiKey) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: 'RCI Website <noreply@revivalchurchinternational.co.za>',
+          to: [contactEmail],
+          subject,
+          text,
+          reply_to: replyTo,
+        }),
+      });
+      if (response.ok) return;
+      console.error('[email] Resend rejected request:', response.status, await response.text());
+    } catch (error) {
+      console.error('[email] Resend delivery failed', error);
+    }
+  }
+
+
+  if (smtpHost && smtpUser && smtpPass) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpSecure,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
+      await transporter.sendMail({
+        from: `"RCI Website" <${smtpUser}>`,
+        to: contactEmail,
+        replyTo: replyTo,
+        subject,
+        text,
+      });
+    } catch (error) {
+      console.error('[email] SMTP delivery failed', error);
+    }
+  }
+}
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -804,49 +858,59 @@ app.get('/api/sermons', (_req, res) => res.json({ ok: true, data: SITE_DATA.serm
 app.get('/api/events', (_req, res) => res.json({ ok: true, data: SITE_DATA.events }));
 app.get('/api/testimonies', (_req, res) => res.json({ ok: true, data: SITE_DATA.testimonies }));
 
-app.post('/api/prayer-requests', (req, res) => {
-  if (!allowRequest(`prayer:${clientKey(req)}`, 30, 60_000)) {
-    res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
-    return;
-  }
-  const body = (req.body ?? {}) as Record<string, unknown>;
-  const name = str(body.name);
-  const email = str(body.email);
-  const phone = str(body.phone);
-  const category = str(body.category);
-  const campus = str(body.campus);
-  const details = str(body.details);
-  if (name.length < 2 || name.length > 120) {
-    res.status(400).json({ ok: false, error: 'Please enter your full name' });
-    return;
-  }
-  if (email && !isEmail(email)) {
-    res.status(400).json({ ok: false, error: 'Please enter a valid email address' });
-    return;
-  }
-  if (details.length < 10 || details.length > 3000) {
-    res.status(400).json({ ok: false, error: 'Please add a little more detail' });
-    return;
-  }
-  if (phone.length > 40 || category.length < 2 || category.length > 80 || campus.length > 120) {
-    res.status(400).json({ ok: false, error: 'Please check your prayer request and try again.' });
-    return;
-  }
-  const record = saveRecord('prayerRequests', {
-    name,
-    email,
-    phone,
-    category,
-    campus,
-    details,
-    isPublic: body.isPublic === true,
-  });
-  res.status(201).json({
-    ok: true,
-    data: { id: record.id, receivedAt: record.createdAt },
-    message: 'Your prayer request has been received. The prayer altar is praying with you.',
-  });
-});
+app.post(
+  '/api/prayer-requests',
+  asyncRoute(async (req, res) => {
+    if (!allowRequest(`prayer:${clientKey(req)}`, 30, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
+      return;
+    }
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const name = str(body.name);
+    const email = str(body.email);
+    const phone = str(body.phone);
+    const category = str(body.category);
+    const campus = str(body.campus);
+    const details = str(body.details);
+    if (name.length < 2 || name.length > 120) {
+      res.status(400).json({ ok: false, error: 'Please enter your full name' });
+      return;
+    }
+    if (email && !isEmail(email)) {
+      res.status(400).json({ ok: false, error: 'Please enter a valid email address' });
+      return;
+    }
+    if (details.length < 10 || details.length > 3000) {
+      res.status(400).json({ ok: false, error: 'Please add a little more detail' });
+      return;
+    }
+    if (phone.length > 40 || category.length < 2 || category.length > 80 || campus.length > 120) {
+      res.status(400).json({ ok: false, error: 'Please check your prayer request and try again.' });
+      return;
+    }
+    const record = saveRecord('prayerRequests', {
+      name,
+      email,
+      phone,
+      category,
+      campus,
+      details,
+      isPublic: body.isPublic === true,
+    });
+
+    await deliverEmail(
+      `[RCI Prayer Request] ${category}`,
+      `Name: ${name}\nEmail: ${email || 'N/A'}\nPhone: ${phone || 'N/A'}\nCategory: ${category}\nCampus: ${campus || 'N/A'}\n\n${details}`,
+      email || undefined,
+    );
+
+    res.status(201).json({
+      ok: true,
+      data: { id: record.id, receivedAt: record.createdAt },
+      message: 'Your prayer request has been received. The prayer altar is praying with you.',
+    });
+  }),
+);
 
 app.post('/api/visits', (req, res) => {
   if (!allowRequest(`visit:${clientKey(req)}`, 30, 60_000)) {
@@ -966,58 +1030,70 @@ app.post('/api/giving', (req, res) => {
   });
 });
 
-app.post('/api/contact', (req, res) => {
-  if (!allowRequest(`contact:${clientKey(req)}`, 30, 60_000)) {
-    res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
-    return;
-  }
-  const body = (req.body ?? {}) as Record<string, unknown>;
-  const name = str(body.name);
-  const email = str(body.email);
-  const subject = str(body.subject);
-  const message = str(body.message);
-  if (name.length < 2 || name.length > 120) {
-    res.status(400).json({ ok: false, error: 'Please enter your full name' });
-    return;
-  }
-  if (!isEmail(email)) {
-    res.status(400).json({ ok: false, error: 'Please enter a valid email address' });
-    return;
-  }
-  if (subject.length < 2 || subject.length > 160) {
-    res.status(400).json({ ok: false, error: 'Please add a subject.' });
-    return;
-  }
-  if (message.length < 10 || message.length > 3000) {
-    res.status(400).json({ ok: false, error: 'Please add a little more detail' });
-    return;
-  }
-  const record = saveRecord('contacts', { name, email, subject, message });
-  res.status(201).json({
-    ok: true,
-    data: { id: record.id, receivedAt: record.createdAt },
-    message: 'Thank you for reaching out. We will reply shortly.',
-  });
-});
+app.post(
+  '/api/contact',
+  asyncRoute(async (req, res) => {
+    if (!allowRequest(`contact:${clientKey(req)}`, 30, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
+      return;
+    }
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const name = str(body.name);
+    const email = str(body.email);
+    const subject = str(body.subject);
+    const message = str(body.message);
+    if (name.length < 2 || name.length > 120) {
+      res.status(400).json({ ok: false, error: 'Please enter your full name' });
+      return;
+    }
+    if (!isEmail(email)) {
+      res.status(400).json({ ok: false, error: 'Please enter a valid email address' });
+      return;
+    }
+    if (subject.length < 2 || subject.length > 160) {
+      res.status(400).json({ ok: false, error: 'Please add a subject.' });
+      return;
+    }
+    if (message.length < 10 || message.length > 3000) {
+      res.status(400).json({ ok: false, error: 'Please add a little more detail' });
+      return;
+    }
+    const record = saveRecord('contacts', { name, email, subject, message });
 
-app.post('/api/newsletter', (req, res) => {
-  if (!allowRequest(`newsletter:${clientKey(req)}`, 10, 60_000)) {
-    res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
-    return;
-  }
-  const email = str((req.body ?? {}).email).toLowerCase();
-  if (!isEmail(email)) {
-    res.status(400).json({ ok: false, error: 'Please enter a valid email address' });
-    return;
-  }
-  if (newsletterEmails.has(email)) {
-    res.json({ ok: true, message: 'You are already on the prayer newsletter list.' });
-    return;
-  }
-  newsletterEmails.add(email);
-  saveRecord('newsletter', { email });
-  res.status(201).json({ ok: true, message: 'You have joined the RCI prayer newsletter.' });
-});
+    await deliverEmail(`[RCI Website] ${subject}`, `Name: ${name}\nEmail: ${email}\n\n${message}`, email);
+
+    res.status(201).json({
+      ok: true,
+      data: { id: record.id, receivedAt: record.createdAt },
+      message: 'Thank you for reaching out. We will reply shortly.',
+    });
+  }),
+);
+
+app.post(
+  '/api/newsletter',
+  asyncRoute(async (req, res) => {
+    if (!allowRequest(`newsletter:${clientKey(req)}`, 10, 60_000)) {
+      res.status(429).json({ ok: false, error: 'Too many requests. Please try again shortly.' });
+      return;
+    }
+    const email = str((req.body ?? {}).email).toLowerCase();
+    if (!isEmail(email)) {
+      res.status(400).json({ ok: false, error: 'Please enter a valid email address' });
+      return;
+    }
+    if (newsletterEmails.has(email)) {
+      res.json({ ok: true, message: 'You are already on the prayer newsletter list.' });
+      return;
+    }
+    newsletterEmails.add(email);
+    saveRecord('newsletter', { email });
+
+    await deliverEmail('[RCI Newsletter] New subscriber', `New newsletter subscriber: ${email}`);
+
+    res.status(201).json({ ok: true, message: 'You have joined the RCI prayer newsletter.' });
+  }),
+);
 
 // Live service interaction: chat, viewer reactions and aggregate stats.
 

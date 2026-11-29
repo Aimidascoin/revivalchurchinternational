@@ -172,7 +172,7 @@ export const LiveStreamModal: React.FC<LiveStreamModalProps> = ({
         </div>
 
         {/* Video Player + Interactive Sidebar Split */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden min-h-[480px]">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden min-h-[320px] sm:min-h-[480px]">
           {/* Main Video Viewport (8 Cols) */}
           <div className="lg:col-span-8 bg-slate-950 flex flex-col justify-between relative group">
             {/* RCI-branded live player (reads OFFLINE while the stream is down) */}
@@ -259,7 +259,7 @@ export const LiveStreamModal: React.FC<LiveStreamModalProps> = ({
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Type an encouraging word..."
-                    className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                   <button
                     type="submit"

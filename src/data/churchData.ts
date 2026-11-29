@@ -97,7 +97,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'A Firebrand Generation Carrying Supernatural Power',
     description: 'Igniting teenagers, university students, and young professionals with uncompromised faith, passionate worship, and divine kingdom purpose.',
     meetingTime: 'Friday Nights 18:30 PM & Campus Rallies',
-    leader: 'Pastor Joshua Ndlovu',
+    leader: '',
     badges: ['Campus Rallies', 'Creative Arts', 'Fire Gatherings'],
   },
   {
@@ -107,7 +107,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Gatekeepers of the Lord’s Sanctuary & Divine Order',
     description: 'Welcoming worshippers with heavenly warmth, maintaining sanctuary reverence and order, assisting guests, and facilitating seamless services.',
     meetingTime: 'Sundays & Special Conferences',
-    leader: 'Head Deacon Mark Sithole',
+    leader: '',
     badges: ['Sanctuary Protocols', 'VIP Greeting', 'Safety & Order'],
   },
   {
@@ -117,7 +117,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Prophetic Psalmists Ushering in Heavenly Glory',
     description: 'A dynamic company of vocalists, musicians, and songwriters ministering in spontaneous prophetic worship, breakthrough praise, and intimate adoration.',
     meetingTime: 'Thursday Rehearsals & Weekend Services',
-    leader: 'Minister Caleb Meyer',
+    leader: '',
     badges: ['Prophetic Sound', 'Choir & Band', 'Worship Academy'],
   },
   {
@@ -127,7 +127,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Daughters of the King Crowned in Grace & Power',
     description: 'A royal sisterhood of kingdom women walking in virtuous identity, prophetic intercession, family restoration, and entrepreneurial excellence.',
     meetingTime: 'Monthly Queen Summits & Weekly Sisterhood Circles',
-    leader: 'Pastor Shelma Mulondo',
+    leader: '',
     badges: ['Royal Sisterhood', 'Annual Grace Conference', 'Mentorship'],
   },
   {
@@ -137,7 +137,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Raising Tomorrow’s Champions in Kingdom Truth',
     description: 'Safe, age-tailored environments where toddlers to pre-teens experience God’s love through illustrated Bible lessons, worship, and scripture memory.',
     meetingTime: 'Every Sunday during Morning Services',
-    leader: 'Sister Rachel Adams & Certified Teachers',
+    leader: '',
     badges: ['Secure Check-in', 'Illustrated Bible', 'Kidz Praise'],
   },
   {
@@ -147,7 +147,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Equipping Saints for Signs, Wonders & Ministry',
     description: 'Deep immersion in new-creation theology, the finished work of Christ, hearing God’s voice, healing miracles, and marketplace dominion.',
     meetingTime: 'Trimester Cohorts (In-Person & Online Certification)',
-    leader: 'Prophet Herbert Mulondo & Faculty Deans',
+    leader: '',
     badges: ['Biblical Diploma', 'Miracle Impartation', 'Online Campus'],
   },
   {
@@ -157,7 +157,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Demonstrating the Tangible Compassion of Jesus',
     description: 'Our dedicated humanitarian foundation reaching underprivileged families with monthly food hampers, educational bursaries, emergency shelters, and medical aid.',
     meetingTime: 'Weekly Food Distribution & Community Outreaches',
-    leader: 'Foundation Directorate & Compassion Deacons',
+    leader: '',
     badges: ['Food Banking', 'Educational Bursaries', 'Community Haven'],
   },
   {
@@ -167,7 +167,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Full of Good Works and Charitable Deeds (Acts 9:36)',
     description: 'Providing clothing, blankets, baby care bundles, and vocational tailoring/sewing training to widows, single mothers, and vulnerable community members.',
     meetingTime: 'Wednesdays & First Saturdays of the Month',
-    leader: 'Sister Tabitha Dlamini & Welfare Team',
+    leader: '',
     badges: ['Clothing Care', 'Widows Support', 'Vocational Training'],
   },
   {
@@ -177,7 +177,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Life-Giving Fellowships in Living Rooms & Zoom',
     description: 'Mid-week small group hubs meeting across suburbs and online to study the Word, pray, break bread, and build enduring covenant brotherhood.',
     meetingTime: 'Tuesdays & Wednesdays @ 19:00 PM',
-    leader: 'Pastoral Oversight & Cell Leaders',
+    leader: '',
     badges: ['Suburban Hubs', 'Virtual eGroups', 'Pastoral Care'],
   },
   {
@@ -187,7 +187,7 @@ export const MINISTRIES: Ministry[] = [
     tagline: 'Broadcasting the Gospel to the Ends of the Earth',
     description: 'Operating 4K camera robotics, multi-track audio consoles, live satellite streaming, video editing, social media distribution, and lighting design.',
     meetingTime: 'Production Rotas for Live Services & Broadcasts',
-    leader: 'Director Daniel Sterling',
+    leader: '',
     badges: ['4K Broadcast', 'Livestream Engineering', 'Creative Design'],
   },
   {
@@ -196,8 +196,8 @@ export const MINISTRIES: Ministry[] = [
     category: 'Men',
     tagline: 'Courageous Men of Valor Standing in Authority',
     description: 'Forging godly brotherhood, priestly fathers, and visionary business leaders through men’s fire camps, accountability roundtables, and prayer vigils.',
-    meetingTime: 'Monthly Men’s Breakfasts & Saturday Huddles',
-    leader: 'Elder Kevin Ndlovu & Men’s Council',
+    meetingTime: '',
+    leader: '',
     badges: ['Spiritual Chivalry', 'Kingdom Fathers', 'Marketplace Kings'],
   },
 ];

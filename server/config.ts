@@ -34,4 +34,14 @@ export const config = {
   /** Server-only Yoco credentials. Never expose these in the frontend. */
   yocoSecretKey: process.env.YOCO_SECRET_KEY ?? '',
   yocoWebhookSecret: process.env.YOCO_WEBHOOK_SECRET ?? '',
+  /** Destination for contact form messages (server-side only). */
+  contactEmail: process.env.CONTACT_EMAIL ?? 'revivalofficepaarl@gmail.com',
+  /** Optional SMTP settings for delivering contact messages by email. */
+  smtpHost: process.env.SMTP_HOST ?? '',
+  smtpPort: toPort(process.env.SMTP_PORT, 587),
+  smtpSecure: process.env.SMTP_SECURE === 'true',
+  smtpUser: process.env.SMTP_USER ?? '',
+  smtpPass: process.env.SMTP_PASS ?? '',
+  /** Optional Resend API key (preferred over SMTP when set). */
+  resendApiKey: process.env.RESEND_API_KEY ?? '',
 };

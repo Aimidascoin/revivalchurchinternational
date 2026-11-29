@@ -8,6 +8,8 @@ import { CarePage } from './components/CarePage';
 import { MinistriesPage } from './components/MinistriesPage';
 import { CampusesPage } from './components/CampusesPage';
 import { GivePage } from './components/GivePage';
+import { ContactPage } from './components/ContactPage';
+import { WhatsAppButton } from './components/WhatsAppButton';
 import { GivingModal } from './components/GivingModal';
 import { PrayerRequestModal } from './components/PrayerRequestModal';
 import { PlanVisitModal } from './components/PlanVisitModal';
@@ -29,6 +31,7 @@ export default function App() {
     if (hash.includes('ministr')) return 'ministries';
     if (hash.includes('campus') || hash.includes('location')) return 'campuses';
     if (hash.includes('give') || hash.includes('tithe') || hash.includes('vision')) return 'give';
+    if (hash.includes('contact')) return 'contact';
     return 'home';
   };
 
@@ -154,6 +157,12 @@ export default function App() {
             onNavigateHome={() => handleNavigate('home')}
           />
         )}
+
+        {currentPage === 'contact' && (
+          <ContactPage
+            onNavigateHome={() => handleNavigate('home')}
+          />
+        )}
       </main>
 
       {/* Global Footer */}
@@ -205,6 +214,8 @@ export default function App() {
         isOpen={isDownloadOpen}
         onClose={() => setIsDownloadOpen(false)}
       />
+
+      <WhatsAppButton />
     </div>
   );
 }

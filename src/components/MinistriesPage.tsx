@@ -264,8 +264,12 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
                   </p>
 
                   <div className="space-y-1.5 pt-2 border-t border-slate-800 text-xs">
-                    <div className="text-slate-400">Led by: <strong className="text-white">{ministry.leader}</strong></div>
-                    <div className="text-slate-400">Focus: <span className="text-amber-400">{ministry.meetingTime}</span></div>
+                    {ministry.leader && (
+                      <div className="text-slate-400">Led by: <strong className="text-white">{ministry.leader}</strong></div>
+                    )}
+                    {ministry.meetingTime && (
+                      <div className="text-slate-400">Focus: <span className="text-amber-400">{ministry.meetingTime}</span></div>
+                    )}
                   </div>
 
                   {ministry.badges && (

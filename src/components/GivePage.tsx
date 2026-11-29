@@ -110,15 +110,15 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
               </h3>
 
               <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Bank:</span>
                   <strong className="text-white">{content.bankingDetails.bankName}</strong>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Account Name:</span>
                   <strong className="text-white">{content.bankingDetails.accountName}</strong>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Account Number:</span>
                   <div className="flex items-center gap-2">
                     <strong className="text-blue-400 font-mono text-sm">{content.bankingDetails.accountNumber}</strong>
@@ -130,19 +130,19 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
                     </button>
                   </div>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Branch Code:</span>
                   <strong className="text-white font-mono">{content.bankingDetails.branchCode}</strong>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Physical Address:</span>
                   <strong className="text-white text-right text-xs">{content.bankingDetails.physicalAddress}</strong>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>SWIFT Code:</span>
                   <strong className="text-white font-mono">{content.bankingDetails.swiftCode}</strong>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Reference:</span>
                   <span className="text-amber-400 font-semibold">{content.bankingDetails.referenceGuide}</span>
                 </div>
@@ -172,7 +172,7 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
               {/* Amount Selection */}
               <div>
                 <label className="block font-semibold text-slate-300 mb-1">Amount (ZAR)</label>
-                <div className="grid grid-cols-4 gap-2 mb-2">
+                <div className="grid grid-cols-2 gap-2 mb-2 sm:grid-cols-4">
                   {['250', '500', '1000', '2500'].map((amt) => (
                     <button
                       type="button"
