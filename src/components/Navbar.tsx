@@ -143,15 +143,17 @@ export const Navbar: React.FC<NavbarProps> = ({
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 w-full" ref={navRef}>
           <div className="h-20 flex items-center justify-between gap-2 lg:gap-3 w-full">
-            {/* Zone 1: Single text element wordmark -> Navigates to Home Page */}
+            {/* Zone 1: White RCI logo + wordmark -> Navigates to Home Page */}
             <button
               type="button"
               onClick={() => handlePageClick('home')}
               className="flex items-center gap-2 text-slate-100 group shrink-0 cursor-pointer text-left"
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-md shadow-blue-500/20 group-hover:bg-blue-500 transition-colors shrink-0">
-                <span className="text-base sm:text-lg tracking-tighter">RCI</span>
-              </div>
+              <img
+                src="images/rci_logo_white.png"
+                alt="Revival Church International logo"
+                className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 drop-shadow-[0_0_8px_rgba(255,255,255,0.25)] group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.45)] transition-[filter]"
+              />
               <div className="flex flex-col">
                 <span className="text-sm sm:text-base font-bold tracking-tight text-white leading-tight whitespace-nowrap">
                   Revival Church International
