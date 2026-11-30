@@ -21,6 +21,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top-of-page Marquee Headline (images sit cleanly below) */}
         <div className="text-center max-w-6xl mx-auto">
+          <img
+            src="images/rci_logo_white.png"
+            alt="Revival Church International logo"
+            className="mx-auto mb-4 h-16 w-16 object-contain sm:mb-6 sm:h-20 sm:w-20 drop-shadow-[0_0_14px_rgba(255,255,255,0.25)]"
+          />
           <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[3.75rem] font-extrabold tracking-tight leading-[1.12] text-balance drop-shadow-sm">
             <span className="text-blue-400">Supernatural Church</span>
             <span className="text-slate-500 mx-1 sm:mx-2">-</span>
