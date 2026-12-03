@@ -105,11 +105,11 @@ export const ConnectPage: React.FC<ConnectPageProps> = ({
           </button>
         </div>
 
-        {/* 1. About RCI: Supernatural Church · Changing Lives · Disciple the Nations */}
+        {/* 1. About RCI: The Supernatural Church · Changing Lives · Disciple the Nations */}
         <section id="about" className="space-y-8 scroll-mt-24">
           <div className="text-center max-w-3xl mx-auto">
             <div className="text-xs font-semibold tracking-wider uppercase text-blue-400 mb-2">
-              Supernatural Church · Changing Lives · Disciple the Nations
+              The Supernatural Church · Changing Lives · Disciple the Nations
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               About Revival Church International

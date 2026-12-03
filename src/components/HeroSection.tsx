@@ -22,7 +22,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Top-of-page Marquee Headline (images sit cleanly below) */}
         <div className="text-center max-w-6xl mx-auto">
           <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-[3.75rem] font-extrabold tracking-tight leading-[1.12] text-balance drop-shadow-sm">
-            <span className="text-blue-400">Supernatural Church</span>
+            <span className="text-blue-400">The Supernatural Church</span>
             <span className="text-slate-500 mx-1 sm:mx-2">-</span>
             <span className="text-yellow-300">Changing Lives</span>
             <span className="text-slate-500 mx-1 sm:mx-2">-</span>
