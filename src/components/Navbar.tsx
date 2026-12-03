@@ -36,8 +36,42 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const dropdownCloseTimer = useRef<number | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const liveStatus = useLiveStatus();
+
+  // Open a menu immediately (clearing any pending close).
+  const openDropdownMenu = (key: string) => {
+    if (dropdownCloseTimer.current) {
+      window.clearTimeout(dropdownCloseTimer.current);
+      dropdownCloseTimer.current = null;
+    }
+    setOpenDropdown(key);
+  };
+
+  // Close shortly after the pointer leaves, so travelling between the two
+  // menu rows (where dropdown panels overlap the row below) never flickers.
+  const scheduleDropdownClose = () => {
+    if (dropdownCloseTimer.current) window.clearTimeout(dropdownCloseTimer.current);
+    dropdownCloseTimer.current = window.setTimeout(() => {
+      dropdownCloseTimer.current = null;
+      setOpenDropdown(null);
+    }, 180);
+  };
+
+  const closeDropdownNow = () => {
+    if (dropdownCloseTimer.current) {
+      window.clearTimeout(dropdownCloseTimer.current);
+      dropdownCloseTimer.current = null;
+    }
+    setOpenDropdown(null);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (dropdownCloseTimer.current) window.clearTimeout(dropdownCloseTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -50,7 +84,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpenDropdown(null);
+        closeDropdownNow();
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -58,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const handlePageClick = (page: AppPage, targetAnchor?: string) => {
-    setOpenDropdown(null);
+    closeDropdownNow();
     onNavigate(page);
     if (targetAnchor) {
       setTimeout(() => {
@@ -143,7 +177,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 w-full" ref={navRef}>
-          <div className="h-20 flex items-center justify-between gap-2 lg:gap-3 w-full">
+          <div className="min-h-20 py-1.5 flex items-center justify-between gap-2 lg:gap-3 w-full">
             {/* Zone 1: White RCI logo + wordmark -> Navigates to Home Page */}
             <button
               type="button"
@@ -166,7 +200,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {/* Zone 2: Menu Buttons with Subheading Inside Each (Desktop Screens >= 1024px) */}
-            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 shrink-0">
+            <nav className="hidden lg:flex flex-1 min-w-0 flex-col justify-center gap-1 py-1.5">
+              {/* Menu row 1 (top row) */}
+              <div className="flex flex-wrap items-center justify-center gap-0.5 xl:gap-1">
               {/* 0. Home Page */}
               <button
                 type="button"
@@ -191,8 +227,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 1. Connect Page */}
               <div
                 className="relative"
-                onMouseEnter={() => setOpenDropdown('connect')}
-                onMouseLeave={() => setOpenDropdown(null)}
+                onMouseEnter={() => openDropdownMenu('connect')}
+                onMouseLeave={scheduleDropdownClose}
               >
                 <button
                   type="button"
@@ -273,8 +309,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 2. Membership Page */}
               <div
                 className="relative"
-                onMouseEnter={() => setOpenDropdown('membership')}
-                onMouseLeave={() => setOpenDropdown(null)}
+                onMouseEnter={() => openDropdownMenu('membership')}
+                onMouseLeave={scheduleDropdownClose}
               >
                 <button
                   type="button"
@@ -348,8 +384,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 3. Watch Page */}
               <div
                 className="relative"
-                onMouseEnter={() => setOpenDropdown('watch')}
-                onMouseLeave={() => setOpenDropdown(null)}
+                onMouseEnter={() => openDropdownMenu('watch')}
+                onMouseLeave={scheduleDropdownClose}
               >
                 <button
                   type="button"
@@ -389,6 +425,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
+              </div>
+
+              {/* Menu row 2 (bottom row) */}
+              <div className="flex flex-wrap items-center justify-center gap-0.5 xl:gap-1">
               {/* 3b. Video Sermons Button (next to Watch Live Stream) */}
               <button
                 type="button"
@@ -411,8 +451,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 4. Care Page */}
               <div
                 className="relative"
-                onMouseEnter={() => setOpenDropdown('care')}
-                onMouseLeave={() => setOpenDropdown(null)}
+                onMouseEnter={() => openDropdownMenu('care')}
+                onMouseLeave={scheduleDropdownClose}
               >
                 <button
                   type="button"
@@ -467,8 +507,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* 5. Ministries Page with Ministries Dropdown */}
               <div
                 className="relative"
-                onMouseEnter={() => setOpenDropdown('ministries')}
-                onMouseLeave={() => setOpenDropdown(null)}
+                onMouseEnter={() => openDropdownMenu('ministries')}
+                onMouseLeave={scheduleDropdownClose}
               >
                 <button
                   type="button"
@@ -629,6 +669,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </span>
                 </div>
               </button>
+              </div>
 
             </nav>
 
