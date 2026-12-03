@@ -106,7 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <div className="w-full max-w-full relative">
+    <>
       {/* Top micro announcement bar */}
       <div className="bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-950 text-xs py-1.5 px-3 sm:px-4 border-b border-white/10 w-full overflow-hidden">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
@@ -878,6 +878,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </div>
       </header>
-    </div>
+    </>
   );
 };

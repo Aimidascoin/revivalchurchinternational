@@ -17,11 +17,13 @@
     scroll-behavior: smooth;
   }
 
+  /* NOTE: no overflow-x on body/#root — an overflow ancestor becomes a scroll
+     container and breaks position: sticky on the header. html's overflow-x
+     (above) propagates to the viewport, so horizontal overflow is still clipped. */
   body {
     font-family: var(--font-body);
     color: #e2e8f0;
     background-color: #030712;
-    overflow-x: hidden;
     max-width: 100vw;
     width: 100%;
     margin: 0;
@@ -29,7 +31,6 @@
   }
 
   #root {
-    overflow-x: hidden;
     max-width: 100vw;
     width: 100%;
     min-height: 100vh;
