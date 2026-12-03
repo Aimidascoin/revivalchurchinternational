@@ -3,7 +3,6 @@ import { api, errorMessage } from '../lib/api';
 import { useToast } from './Toast';
 import {
   Sparkles,
-  ShieldCheck,
   Check,
   Send,
   ArrowLeft,
@@ -298,26 +297,6 @@ export const CarePage: React.FC<CarePageProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-3">
-              <h4 className="text-sm font-bold text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Monthly Relief Impact</span>
-              </h4>
-              <div className="space-y-2 text-xs text-slate-300">
-                <div className="flex justify-between border-b border-slate-800 pb-1">
-                  <span>Food Hampers Distributed:</span>
-                  <strong className="text-white">1,540 Parcels</strong>
-                </div>
-                <div className="flex justify-between border-b border-slate-800 pb-1">
-                  <span>Single-Mother Stipends:</span>
-                  <strong className="text-white">85 Families</strong>
-                </div>
-                <div className="flex justify-between border-b border-slate-800 pb-1">
-                  <span>School Shoes &amp; Uniforms:</span>
-                  <strong className="text-white">620 Students</strong>
-                </div>
-              </div>
-            </div>
           </div>
         </section>
 
