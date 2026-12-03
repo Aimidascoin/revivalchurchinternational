@@ -118,7 +118,7 @@ export const CarePage: React.FC<CarePageProps> = ({
                 href="#compassion"
                 className="px-6 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs sm:text-sm border border-amber-500/40 transition-all"
               >
-                Revival Hope Relief
+                Herbert Mulondo Compassion Foundation
               </a>
             </div>
           </div>
@@ -269,7 +269,7 @@ export const CarePage: React.FC<CarePageProps> = ({
           </div>
         </section>
 
-        {/* 3. Revival Hope Haven & Food Bank Compassion */}
+        {/* 3. Herbert Mulondo Compassion Foundation & Food Bank */}
         <section id="compassion" className="bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-4">

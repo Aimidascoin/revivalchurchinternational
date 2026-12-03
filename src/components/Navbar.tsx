@@ -626,7 +626,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onClick={() => handlePageClick('care', '#compassion')}
                         className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
                       >
-                        <div className="font-bold text-white text-xs">Revival Hope Relief</div>
+                        <div className="font-bold text-white text-xs">Herbert Mulondo Compassion Foundation</div>
                         <div className="text-[11px] text-slate-400">Food bank &amp; compassion</div>
                       </button>
                     </div>

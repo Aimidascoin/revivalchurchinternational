@@ -81,7 +81,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       index: '04',
       title: 'Pastoral Care & Prayer',
       subtitle: '24/7 Prayer Altar',
-      desc: 'Submit your urgent prayer petitions before our intercessory altar, request pastoral visitation, and support Revival Hope relief.',
+      desc: 'Submit your urgent prayer petitions before our intercessory altar, request pastoral visitation, and support the Herbert Mulondo Compassion Foundation.',
       kicker: 'Always Here for You',
       image: 'assets/aistudio/14_e00e6246.jpg',
       imageAlt: 'Congregation lifting hands in worship and earnest prayer',
