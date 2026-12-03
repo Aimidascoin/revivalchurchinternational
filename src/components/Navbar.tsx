@@ -202,23 +202,23 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Zone 2: Menu Buttons with Subheading Inside Each (Desktop Screens >= 1024px) */}
             <nav className="hidden lg:flex flex-1 min-w-0 flex-col justify-center gap-1 py-1.5">
               {/* Menu row 1 (top row) */}
-              <div className="flex flex-wrap items-center justify-center gap-0.5 xl:gap-1">
+              <div className="flex flex-wrap items-center justify-center gap-0.5">
               {/* 0. Home Page */}
               <button
                 type="button"
                 onClick={() => handlePageClick('home')}
-                className={`group flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
+                className={`group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
                   currentPage === 'home'
                     ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10'
                     : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
                 }`}
               >
-                <Home className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+                <Home className="w-3 h-3 text-blue-400 shrink-0 mt-0.5" />
                 <div className="flex flex-col leading-none">
-                  <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
+                  <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
                     Home
                   </span>
-                  <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                  <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
                     Welcome
                   </span>
                 </div>
@@ -233,7 +233,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePageClick('connect')}
-                  className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
+                  className={`group flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
                     currentPage === 'connect'
                       ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10'
                       : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
@@ -241,12 +241,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <div className="flex flex-col leading-none">
                     <div className="flex items-center gap-1">
-                      <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
+                      <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
                         Connect
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-300" />
+                      <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-300" />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                    <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
                       About &amp; Groups
                     </span>
                   </div>
@@ -315,7 +315,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePageClick('membership')}
-                  className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
+                  className={`group flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
                     currentPage === 'membership'
                       ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10'
                       : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
@@ -323,12 +323,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <div className="flex flex-col leading-none">
                     <div className="flex items-center gap-1">
-                      <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
+                      <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
                         Membership
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-300" />
+                      <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-300" />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                    <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
                       Next Steps
                     </span>
                   </div>
@@ -368,143 +368,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => window.open('https://supernaturalbibleschool.org/', '_blank', 'noopener,noreferrer')}
-                className="group flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border border-indigo-500/40 bg-indigo-950/30 hover:bg-indigo-900/40 hover:border-indigo-400 shrink-0"
+                className="group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border border-indigo-500/40 bg-indigo-950/30 hover:bg-indigo-900/40 hover:border-indigo-400 shrink-0"
               >
-                <GraduationCap className="w-3.5 h-3.5 text-indigo-400 shrink-0 mt-0.5" />
+                <GraduationCap className="w-3 h-3 text-indigo-400 shrink-0 mt-0.5" />
                 <div className="flex flex-col leading-none">
-                  <span className="text-xs xl:text-sm font-bold text-white group-hover:text-indigo-200 transition-colors whitespace-nowrap">
+                  <span className="text-[11px] xl:text-xs font-bold text-white group-hover:text-indigo-200 transition-colors whitespace-nowrap">
                     Supernatural Bible School
                   </span>
-                  <span className="text-[10px] text-indigo-300 font-normal mt-0.5 whitespace-nowrap">
+                  <span className="text-[9px] text-indigo-300 font-normal mt-0.5 whitespace-nowrap">
                     Enroll Online
                   </span>
                 </div>
               </button>
 
-              {/* 3. Watch Page */}
-              <div
-                className="relative"
-                onMouseEnter={() => openDropdownMenu('watch')}
-                onMouseLeave={scheduleDropdownClose}
-              >
-                <button
-                  type="button"
-                  onClick={onOpenLive}
-                  className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
-                    currentPage === 'watch'
-                      ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-500/10'
-                      : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
-                  }`}
-                >
-                  <div className="flex flex-col leading-none">
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
-                        Watch
-                      </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-300" />
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
-                      Live Stream
-                    </span>
-                  </div>
-                </button>
-
-                {openDropdown === 'watch' && (
-                  <div className="absolute top-full left-0 w-64 pt-1.5 z-50">
-                    <div className="bg-slate-900 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl space-y-1 text-xs backdrop-blur-md">
-                      <button
-                        onClick={onOpenLive}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-red-400 font-bold flex items-center justify-between cursor-pointer"
-                      >
-                        <span>4K Live Altar Broadcast</span>
-                        <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              </div>
-
-              {/* Menu row 2 (bottom row) */}
-              <div className="flex flex-wrap items-center justify-center gap-0.5 xl:gap-1">
-              {/* 3b. Video Sermons Button (next to Watch Live Stream) */}
-              <button
-                type="button"
-                onClick={() => window.open('https://www.youtube.com/herbertmulondo', '_blank', 'noopener,noreferrer')}
-                className="group flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border border-blue-500/30 bg-blue-950/20 hover:bg-blue-900/30 hover:border-blue-400 shrink-0 shadow-sm"
-              >
-                <div className="w-6 h-6 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
-                  <Play className="w-3 h-3 fill-blue-400 text-blue-400" />
-                </div>
-                <div className="flex flex-col leading-none">
-                  <span className="text-xs xl:text-sm font-bold text-white group-hover:text-blue-200 transition-colors">
-                    Video Sermons
-                  </span>
-                  <span className="text-[10px] text-blue-300 font-normal mt-0.5 whitespace-nowrap">
-                    On-Demand
-                  </span>
-                </div>
-              </button>
-
-              {/* 4. Care Page */}
-              <div
-                className="relative"
-                onMouseEnter={() => openDropdownMenu('care')}
-                onMouseLeave={scheduleDropdownClose}
-              >
-                <button
-                  type="button"
-                  onClick={() => handlePageClick('care')}
-                  className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
-                    currentPage === 'care'
-                      ? 'bg-amber-500/20 border-amber-500 text-white shadow-lg shadow-amber-500/10'
-                      : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
-                  }`}
-                >
-                  <div className="flex flex-col leading-none">
-                    <div className="flex items-center gap-1">
-                      <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
-                        Care
-                      </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-300" />
-                    </div>
-                    <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
-                      Prayer &amp; Pastoral
-                    </span>
-                  </div>
-                </button>
-
-                {openDropdown === 'care' && (
-                  <div className="absolute top-full left-0 w-64 pt-1.5 z-50">
-                    <div className="bg-slate-900 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl space-y-1 text-xs backdrop-blur-md">
-                      <button
-                        onClick={onOpenPrayer}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-amber-400 font-bold cursor-pointer"
-                      >
-                        Submit Prayer Request
-                      </button>
-                      <button
-                        onClick={() => handlePageClick('care', '#pastoral-care')}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <div className="font-bold text-white text-xs">Pastoral Counseling</div>
-                        <div className="text-[11px] text-slate-400">Hospital &amp; home visits</div>
-                      </button>
-                      <button
-                        onClick={() => handlePageClick('care', '#compassion')}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <div className="font-bold text-white text-xs">Revival Hope Relief</div>
-                        <div className="text-[11px] text-slate-400">Food bank &amp; compassion</div>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 5. Ministries Page with Ministries Dropdown */}
+              {/* 3. Ministries Page with Ministries Dropdown */}
               <div
                 className="relative"
                 onMouseEnter={() => openDropdownMenu('ministries')}
@@ -513,7 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => handlePageClick('ministries')}
-                  className={`group flex items-center gap-1 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
+                  className={`group flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
                     currentPage === 'ministries'
                       ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10'
                       : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
@@ -521,12 +398,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <div className="flex flex-col leading-none">
                     <div className="flex items-center gap-1">
-                      <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
+                      <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
                         Ministries
                       </span>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-300" />
+                      <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-300" />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                    <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
                       11 Departments
                     </span>
                   </div>
@@ -634,15 +511,138 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
+              </div>
+
+              {/* Menu row 2 (bottom row) */}
+              <div className="flex flex-wrap items-center justify-center gap-0.5">
+              {/* 4. Watch Page */}
+              <div
+                className="relative"
+                onMouseEnter={() => openDropdownMenu('watch')}
+                onMouseLeave={scheduleDropdownClose}
+              >
+                <button
+                  type="button"
+                  onClick={onOpenLive}
+                  className={`group flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
+                    currentPage === 'watch'
+                      ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-500/10'
+                      : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
+                  }`}
+                >
+                  <div className="flex flex-col leading-none">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
+                        Watch
+                      </span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
+                      <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-300" />
+                    </div>
+                    <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                      Live Stream
+                    </span>
+                  </div>
+                </button>
+
+                {openDropdown === 'watch' && (
+                  <div className="absolute top-full left-0 w-64 pt-1.5 z-50">
+                    <div className="bg-slate-900 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl space-y-1 text-xs backdrop-blur-md">
+                      <button
+                        onClick={onOpenLive}
+                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-red-400 font-bold flex items-center justify-between cursor-pointer"
+                      >
+                        <span>4K Live Altar Broadcast</span>
+                        <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* 4b. Video Sermons Button (next to Watch) */}
+              <button
+                type="button"
+                onClick={() => window.open('https://www.youtube.com/herbertmulondo', '_blank', 'noopener,noreferrer')}
+                className="group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border border-blue-500/30 bg-blue-950/20 hover:bg-blue-900/30 hover:border-blue-400 shrink-0 shadow-sm"
+              >
+                <div className="w-5 h-5 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
+                  <Play className="w-3 h-3 fill-blue-400 text-blue-400" />
+                </div>
+                <div className="flex flex-col leading-none">
+                  <span className="text-[11px] xl:text-xs font-bold text-white group-hover:text-blue-200 transition-colors">
+                    Video Sermons
+                  </span>
+                  <span className="text-[9px] text-blue-300 font-normal mt-0.5 whitespace-nowrap">
+                    On-Demand
+                  </span>
+                </div>
+              </button>
+
+              {/* 5. Care Page */}
+              <div
+                className="relative"
+                onMouseEnter={() => openDropdownMenu('care')}
+                onMouseLeave={scheduleDropdownClose}
+              >
+                <button
+                  type="button"
+                  onClick={() => handlePageClick('care')}
+                  className={`group flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
+                    currentPage === 'care'
+                      ? 'bg-amber-500/20 border-amber-500 text-white shadow-lg shadow-amber-500/10'
+                      : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
+                  }`}
+                >
+                  <div className="flex flex-col leading-none">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
+                        Care
+                      </span>
+                      <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-300" />
+                    </div>
+                    <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                      Prayer &amp; Pastoral
+                    </span>
+                  </div>
+                </button>
+
+                {openDropdown === 'care' && (
+                  <div className="absolute top-full left-0 w-64 pt-1.5 z-50">
+                    <div className="bg-slate-900 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl space-y-1 text-xs backdrop-blur-md">
+                      <button
+                        onClick={onOpenPrayer}
+                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-amber-400 font-bold cursor-pointer"
+                      >
+                        Submit Prayer Request
+                      </button>
+                      <button
+                        onClick={() => handlePageClick('care', '#pastoral-care')}
+                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <div className="font-bold text-white text-xs">Pastoral Counseling</div>
+                        <div className="text-[11px] text-slate-400">Hospital &amp; home visits</div>
+                      </button>
+                      <button
+                        onClick={() => handlePageClick('care', '#compassion')}
+                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <div className="font-bold text-white text-xs">Revival Hope Relief</div>
+                        <div className="text-[11px] text-slate-400">Food bank &amp; compassion</div>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* 6. Give Page */}
               <button
                 type="button"
                 onClick={() => handlePageClick('give')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold shadow-md shadow-amber-400/20 transition-all cursor-pointer hover:scale-105 active:scale-95 text-left shrink-0"
+                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold shadow-md shadow-amber-400/20 transition-all cursor-pointer hover:scale-105 active:scale-95 text-left shrink-0"
               >
-                <Heart className="w-3.5 h-3.5 fill-slate-950 text-slate-950 shrink-0" />
+                <Heart className="w-3 h-3 fill-slate-950 text-slate-950 shrink-0" />
                 <div className="flex flex-col leading-none">
-                  <span className="text-xs xl:text-sm font-black text-slate-950">Give</span>
+                  <span className="text-[11px] xl:text-xs font-black text-slate-950">Give</span>
                   <span className="text-[9px] xl:text-[10px] font-bold text-amber-950/80 mt-0.5 whitespace-nowrap">
                     Tithe &amp; Partner
                   </span>
@@ -653,18 +653,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handlePageClick('campuses')}
-                className={`group flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-xl transition-all cursor-pointer text-left border ${
+                className={`group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
                   currentPage === 'campuses'
                     ? 'bg-blue-600/20 border-blue-500 text-white shadow-lg shadow-blue-500/10'
                     : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
                 }`}
               >
-                <MapPin className="w-3.5 h-3.5 text-blue-400 shrink-0 mt-0.5" />
+                <MapPin className="w-3 h-3 text-blue-400 shrink-0 mt-0.5" />
                 <div className="flex flex-col leading-none">
-                  <span className="text-xs xl:text-sm font-bold text-slate-100 group-hover:text-white transition-colors">
+                  <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
                     Locations
                   </span>
-                  <span className="text-[10px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
+                  <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
                     Campuses &amp; Times
                   </span>
                 </div>
@@ -745,7 +745,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-[9px] opacity-80">Enroll Online</span>
             </button>
 
-            {/* 3. Watch Page */}
+            {/* 3. Ministries Page */}
+            <button
+              type="button"
+              onClick={() => handlePageClick('ministries')}
+              className={`px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors ${
+                currentPage === 'ministries' ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <span className="font-bold text-xs">Ministries</span>
+              <span className="text-[9px] opacity-80">All Ages</span>
+            </button>
+
+            {/* 4. Watch Page */}
             <button
               type="button"
               onClick={onOpenLive}
@@ -760,7 +772,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-[9px] opacity-80">Live Stream</span>
             </button>
 
-            {/* 3b. Video Sermons Button */}
+            {/* 4b. Video Sermons Button */}
             <button
               type="button"
               onClick={() => window.open('https://www.youtube.com/herbertmulondo', '_blank', 'noopener,noreferrer')}
@@ -773,7 +785,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-[9px] opacity-80">On-Demand</span>
             </button>
 
-            {/* 4. Care Page */}
+            {/* 5. Care Page */}
             <button
               type="button"
               onClick={() => handlePageClick('care')}
@@ -783,18 +795,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <span className="font-bold text-xs">Care</span>
               <span className="text-[9px] opacity-80">Prayer</span>
-            </button>
-
-            {/* 5. Ministries Page */}
-            <button
-              type="button"
-              onClick={() => handlePageClick('ministries')}
-              className={`px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors ${
-                currentPage === 'ministries' ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <span className="font-bold text-xs">Ministries</span>
-              <span className="text-[9px] opacity-80">All Ages</span>
             </button>
 
             {/* 6. Give Page */}
