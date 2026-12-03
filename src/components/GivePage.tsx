@@ -8,6 +8,7 @@ import {
   Copy,
   Check,
   ArrowLeft,
+  QrCode,
 } from 'lucide-react';
 
 interface GivePageProps {
@@ -145,6 +146,28 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
                 <div className="flex flex-col gap-1 text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                   <span>Reference:</span>
                   <span className="text-amber-400 font-semibold">{content.bankingDetails.referenceGuide}</span>
+                </div>
+              </div>
+
+              {/* Scan-to-Give QR option (opens Yoco payment page) */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                  <QrCode className="w-4 h-4 text-amber-400" />
+                  <span>Scan to Give</span>
+                </h3>
+
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <img
+                    src="images/rci_give_qr_code.png"
+                    alt="Revival Church International scan-to-give QR code"
+                    loading="lazy"
+                    className="w-40 sm:w-44 rounded-xl border border-slate-700 bg-white p-1.5 shrink-0"
+                  />
+                  <div className="text-xs text-slate-400 space-y-1.5 text-center sm:text-left">
+                    <p className="text-white font-bold text-sm">Scan with your phone camera</p>
+                    <p>Opens the secure Yoco payment page, where you can give TITHE, OFFERING, SEED or PARTNER.</p>
+                    <p className="text-amber-400 font-semibold">Prefer not to scan? Use the bank EFT details above.</p>
+                  </div>
                 </div>
               </div>
             </div>
