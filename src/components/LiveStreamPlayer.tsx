@@ -26,15 +26,19 @@ interface LiveStreamPlayerProps {
 export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = '' }) => {
   const status = useLiveStatus();
   const embed = embedUrl({ autoplay: true, muted: true });
-  const isLive = status.isLive && embed !== null;
-  const viewers = status.viewers;
+  // Render YouTube's own player whenever we have a broadcast id. It shows a
+  // scheduled countdown while waiting and auto-starts playing the moment the
+  // stream goes live — it does not depend on our own fragile is-live probing.
+  const hasEmbed = embed !== null;
+  const isLive = status.isLive && hasEmbed;
+  const viewers = isLive ? status.viewers : null;
 
   return (
     <div
       className={`relative aspect-video w-full overflow-hidden bg-slate-950 ${className}`}
       data-live={isLive ? 'true' : 'false'}
     >
-      {isLive ? (
+      {hasEmbed ? (
         <>
           <iframe
             src={embed}
@@ -50,7 +54,7 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
             <span className="rounded-md bg-blue-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
               RCI
             </span>
-            <LiveIndicator label="LIVE" />
+            {isLive && <LiveIndicator label="LIVE" />}
           </div>
 
           {viewers !== null && (

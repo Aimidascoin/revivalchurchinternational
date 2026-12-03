@@ -29,8 +29,15 @@ const apiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim()?.rep
 const OFFLINE_RECHECK_MS = 120_000;
 let lastOfflineProbeAt = 0;
 
-/** Resolved at runtime: env var, then backend discovery, then committed default. */
-let resolvedVideoId = envId && envId.length > 0 ? envId : LIVE_STREAM.youtubeId;
+/**
+ * Pinned broadcast id: repo var VITE_YOUTUBE_LIVE_ID wins over the committed
+ * default. When set, channel discovery / backend can never override which
+ * video is embedded — the pinned stream always plays once it goes live.
+ */
+const pinnedId = (envId && envId.length > 0 ? envId : LIVE_STREAM.youtubeId).trim();
+
+/** Resolved at runtime: pinned id, else backend discovery, else empty. */
+let resolvedVideoId = pinnedId;
 
 /** Runtime stream config: repo variables win over the committed defaults. */
 export const liveStream: LiveStreamConfig = {
@@ -83,7 +90,8 @@ export const fetchLiveStatus = async (): Promise<LiveStatus> => {
         };
         const data = payload?.data;
         if (data?.videoId) {
-          resolvedVideoId = data.videoId;
+          // A pinned id always wins over what channel discovery returns.
+          if (!pinnedId) resolvedVideoId = data.videoId;
           const backendStatus: LiveStatus = {
             isLive: data.isLive === true,
             viewers: typeof data.viewers === 'number' ? data.viewers : null,
