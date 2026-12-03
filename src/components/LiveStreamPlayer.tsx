@@ -1,5 +1,5 @@
-import React from 'react';
-import { Users } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Users, Volume2, VolumeX, Maximize } from 'lucide-react';
 import { embedUrl, useLiveStatus } from '../lib/liveStream';
 import { LiveIndicator } from './LiveIndicator';
 
@@ -33,17 +33,47 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
   const isLive = status.isLive && hasEmbed;
   const viewers = isLive ? status.viewers : null;
 
+  // With controls=0 no YouTube chrome is rendered; we drive sound + fullscreen
+  // ourselves via the IFrame API so viewers only ever see RCI controls.
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const frameBoxRef = useRef<HTMLDivElement>(null);
+  const [muted, setMuted] = useState(true);
+  const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+
+  const send = (func: string) => {
+    frameRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args: [] }),
+      YT_ORIGIN,
+    );
+  };
+
+  const toggleMute = () => {
+    setMuted((m) => {
+      send(m ? 'unMute' : 'mute');
+      return !m;
+    });
+  };
+
+  const toggleFullscreen = () => {
+    const el = frameBoxRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) void document.exitFullscreen?.();
+    else void el.requestFullscreen?.();
+  };
+
   return (
     <div
+      ref={frameBoxRef}
       className={`relative aspect-video w-full overflow-hidden bg-slate-950 ${className}`}
       data-live={isLive ? 'true' : 'false'}
     >
       {hasEmbed ? (
         <>
           <iframe
+            ref={frameRef}
             src={embed}
             title="Revival Church International live service"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
             className="absolute inset-0 h-full w-full border-0"
@@ -65,6 +95,29 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
               </span>
             </div>
           )}
+
+          {/* RCI-branded controls (YouTube controls are disabled) */}
+          <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? 'Turn sound on' : 'Mute'}
+              title={muted ? 'Turn sound on' : 'Mute'}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-slate-950/80 px-2.5 py-1.5 text-[11px] font-bold text-white backdrop-blur transition hover:bg-slate-900"
+            >
+              {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+              {muted ? 'Sound' : 'Mute'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label="Fullscreen"
+              title="Fullscreen"
+              className="inline-flex items-center justify-center rounded-lg border border-white/10 bg-slate-950/80 p-1.5 text-white backdrop-blur transition hover:bg-slate-900"
+            >
+              <Maximize className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </>
       ) : (
         <>

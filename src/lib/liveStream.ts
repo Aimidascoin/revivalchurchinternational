@@ -56,10 +56,23 @@ export const watchUrl = resolvedVideoId
 
 export const embedUrl = (options: { autoplay?: boolean; muted?: boolean } = {}) => {
   if (!resolvedVideoId) return null;
+  // Hide all YouTube chrome so viewers only see RCI branding:
+  //   controls=0       no control bar / no YouTube logo button / no title bar
+  //   modestbranding=1 reduce any residual YouTube branding (harmless where ignored)
+  //   rel=0            no end-screen suggested videos
+  //   iv_load_policy=3 no in-video annotations/cards
+  //   fs=0             no YouTube fullscreen button (we render our own RCI fullscreen)
+  //   disablekb=1      no keyboard hints. enablejsapi=1 lets us drive sound
+  //                    via postMessage without exposing YouTube's controls.
   const params = new URLSearchParams({
     rel: '0',
     modestbranding: '1',
     playsinline: '1',
+    controls: '0',
+    iv_load_policy: '3',
+    fs: '0',
+    disablekb: '1',
+    enablejsapi: '1',
   });
   if (options.autoplay) params.set('autoplay', '1');
   if (options.muted) params.set('mute', '1');
