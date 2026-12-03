@@ -280,7 +280,7 @@ export const CarePage: React.FC<CarePageProps> = ({
                 Extending Christ’s Hands to the Needy &amp; Vulnerable
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Herbert Mulondo Compassion Foundation operates community food pantries, emergency clothing drives, and school supply distribution across Gauteng, Western Cape, and KwaZulu-Natal. Every month, over 1,500 families receive nutritious food parcels.
+                Herbert Mulondo Compassion Foundation operates community food pantries, emergency clothing drives, and school supply distribution across the Western Cape. Every month, different families receive nutritious food parcels.
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
