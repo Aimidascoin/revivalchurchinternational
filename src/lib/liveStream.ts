@@ -30,11 +30,13 @@ const OFFLINE_RECHECK_MS = 120_000;
 let lastOfflineProbeAt = 0;
 
 /**
- * Pinned broadcast id: repo var VITE_YOUTUBE_LIVE_ID wins over the committed
- * default. When set, channel discovery / backend can never override which
+ * Pinned broadcast id. A committed id in LIVE_STREAM.youtubeId (this app's
+ * current stream, e.g. v6Z1YU86QrI) takes precedence so a stale repo var can
+ * never shadow it; VITE_YOUTUBE_LIVE_ID is the fallback when nothing is
+ * committed. When set, channel discovery / backend can never override which
  * video is embedded — the pinned stream always plays once it goes live.
  */
-const pinnedId = (envId && envId.length > 0 ? envId : LIVE_STREAM.youtubeId).trim();
+const pinnedId = (LIVE_STREAM.youtubeId.trim() || (envId && envId.length > 0 ? envId : '')).trim();
 
 /** Resolved at runtime: pinned id, else backend discovery, else empty. */
 let resolvedVideoId = pinnedId;
