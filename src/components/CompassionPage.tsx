@@ -17,6 +17,12 @@ interface BrandedVideoProps {
   extraParams?: string;
   /** Tailwind aspect class — `aspect-video` (default) or `aspect-[9/16]` for Shorts. */
   aspectClass?: string;
+  /**
+   * Optional size cap (e.g. `max-w-[260px] mx-auto`). Smaller boxes keep the
+   * embed pixel-sharp: Shorts top out at 360p (352x640), so a large box makes
+   * YouTube upscale the video and it looks blurry.
+   */
+  widthClass?: string;
 }
 
 /**
@@ -31,6 +37,7 @@ const BrandedVideo: React.FC<BrandedVideoProps> = ({
   title,
   extraParams = '',
   aspectClass = 'aspect-video',
+  widthClass = '',
 }) => {
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
   const [isMuted, setIsMuted] = React.useState(true);
@@ -44,10 +51,12 @@ const BrandedVideo: React.FC<BrandedVideoProps> = ({
   };
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${videoId}?${extraParams}rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${videoId}&origin=${encodeURIComponent(origin)}`;
+  // hd=1: ask the player for the best rendition available (without it a small
+  // autoplaying muted embed can settle on 144p/240p and look soft).
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${videoId}?${extraParams}rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&hd=1&enablejsapi=1&loop=1&playlist=${videoId}&origin=${encodeURIComponent(origin)}`;
 
   return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 ${aspectClass}`}>
+    <div className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 ${aspectClass} ${widthClass}`}>
       <iframe
         ref={iframeRef}
         src={embedSrc}
@@ -147,6 +156,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             { id: 'elderly-blanket', label: 'Elderly Blanket Project' },
             { id: 'bovlei-primary', label: 'Bovlei Primary School' },
             { id: 'groenheuwel-primary', label: 'Groenheuwel Primary' },
+            { id: 'groenheuwel-phase-two', label: 'Groenheuwel Phase Two' },
             { id: 'klapmuts', label: 'Klapmuts Community Project' },
           ].map((item) => (
             <button
@@ -285,16 +295,20 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
               <h3 className="text-lg sm:text-xl font-extrabold text-white">
                 Project Videos
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              {/* Smaller boxes keep them sharp: these Shorts are max 360p (352x640)
+                  on YouTube, so a big frame upscales them and they look blurry. */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 justify-items-center gap-3 sm:gap-4">
                 <BrandedVideo
                   videoId="-cg3vxYrWxY"
                   title="Bovlei Primary School Wellington Project video 1"
                   aspectClass="aspect-[9/16]"
+                  widthClass="max-w-[280px]"
                 />
                 <BrandedVideo
                   videoId="Xaxd47UXFTQ"
                   title="Bovlei Primary School Wellington Project video 2"
                   aspectClass="aspect-[9/16]"
+                  widthClass="max-w-[280px]"
                 />
               </div>
             </div>
@@ -328,18 +342,46 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
               <h3 className="text-lg sm:text-xl font-extrabold text-white">
                 Project Videos
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              {/* Smaller boxes = sharper picture: this Short tops out at 360p
+                  (352x640), so a smaller frame avoids upscaling blur. */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 justify-items-center gap-3 sm:gap-4">
                 <BrandedVideo
                   videoId="D61zfYja5hs"
                   title="Groenheuwel Primary School Phase One Project video 1"
                   aspectClass="aspect-[9/16]"
+                  widthClass="max-w-[280px]"
                 />
                 <BrandedVideo
                   videoId="_Y7RpJeKUQs"
                   title="Groenheuwel Primary School Phase One Project video 2"
                   aspectClass="aspect-[9/16]"
+                  widthClass="max-w-[280px]"
                 />
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Groenheuwel Primary School Phase Two Project — separate option */}
+        <section id="groenheuwel-phase-two" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-violet-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-bold rounded-full">
+              Groenheuwel · Phase Two
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Groenheuwel Primary School Phase Two Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 14 }, (_, i) => `groenheuwel-phase2-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/groenheuwel-phase-two/${file}`}
+                  alt="Groenheuwel Primary School Phase Two Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-violet-500/50 transition-colors"
+                />
+              ))}
             </div>
           </div>
         </section>
