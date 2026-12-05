@@ -189,11 +189,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div className="px-6 pb-6 pt-3 border-t border-slate-800/80 mt-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        card.page === 'watch'
-                          ? window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')
-                          : onNavigate(card.page)
-                      }
+                      onClick={() => onNavigate(card.page)}
                       className="w-full py-2.5 px-4 rounded-xl bg-slate-950/90 hover:bg-blue-600 text-slate-200 hover:text-white font-bold text-xs flex items-center justify-between transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>Open {card.title}</span>

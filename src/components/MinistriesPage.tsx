@@ -177,15 +177,14 @@ export const MinistriesPage: React.FC<MinistriesPageProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 border-t border-slate-800/80 pt-3">
                 <span className="text-blue-400 font-bold">Fridays @ 18:30 PM CAT</span>
                 <div className="flex items-center gap-2">
-                  <a
-                    href="https://www.youtube.com/@HerbertMulondo"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
+                    onClick={() => { window.location.hash = 'watch'; }}
                     className="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 hover:text-white font-bold flex items-center gap-1.5 transition-colors cursor-pointer border border-blue-500/30"
                   >
                     <Play className="w-3 h-3 fill-blue-300" />
                     <span>Video Sermons</span>
-                  </a>
+                  </button>
                   <button type="button" onClick={scrollToVolunteer} className="text-white hover:text-blue-300 flex items-center gap-1 font-bold cursor-pointer">
                     <span>Connect with Unstoppablegenr</span>
                     <ArrowRight className="w-3.5 h-3.5" />

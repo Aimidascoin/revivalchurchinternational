@@ -577,10 +577,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
-              {/* 4b. Video Sermons Button (next to Watch) */}
+              {/* 4b. Video Sermons Button (next to Watch) — in-site sermons page */}
               <button
                 type="button"
-                onClick={() => window.open('https://www.youtube.com/herbertmulondo', '_blank', 'noopener,noreferrer')}
+                onClick={() => handlePageClick('watch')}
                 className="group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border border-blue-500/30 bg-blue-950/20 hover:bg-blue-900/30 hover:border-blue-400 shrink-0 shadow-sm"
               >
                 <div className="w-5 h-5 rounded-lg bg-blue-600/30 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
@@ -803,10 +803,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-[9px] opacity-80">Live Stream</span>
             </button>
 
-            {/* 4b. Video Sermons Button */}
+            {/* 4b. Video Sermons Button — in-site sermons page */}
             <button
               type="button"
-              onClick={() => window.open('https://www.youtube.com/herbertmulondo', '_blank', 'noopener,noreferrer')}
+              onClick={() => handlePageClick('watch')}
               className="px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors text-slate-300 hover:text-white"
             >
               <span className="font-bold text-xs flex items-center gap-1 text-blue-400">

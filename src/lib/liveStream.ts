@@ -76,6 +76,7 @@ export const embedUrl = (options: { autoplay?: boolean; muted?: boolean } = {}) 
   });
   if (options.autoplay) params.set('autoplay', '1');
   if (options.muted) params.set('mute', '1');
+  if (typeof window !== 'undefined') params.set('origin', window.location.origin);
   return `https://www.youtube-nocookie.com/embed/${resolvedVideoId}?${params.toString()}`;
 };
 

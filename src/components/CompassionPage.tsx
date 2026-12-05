@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, HeartHandshake, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, HeartHandshake } from 'lucide-react';
+import BrandedVideo from './BrandedVideo';
 
 interface CompassionPageProps {
   onNavigateHome: () => void;
@@ -8,98 +9,6 @@ interface CompassionPageProps {
   /** Jump to the 24/7 prayer / emergency assistance form on the Care page. */
   onRequestEmergency: () => void;
 }
-
-interface BrandedVideoProps {
-  videoId: string;
-  /** Accessible name for the iframe. */
-  title: string;
-  /** Extra embed params (e.g. `start=13&`) placed first in the query string. */
-  extraParams?: string;
-  /** Tailwind aspect class — `aspect-video` (default) or `aspect-[9/16]` for Shorts. */
-  aspectClass?: string;
-  /**
-   * Optional size cap (e.g. `max-w-[260px] mx-auto`). Smaller boxes keep the
-   * embed pixel-sharp: Shorts top out at 360p (352x640), so a large box makes
-   * YouTube upscale the video and it looks blurry.
-   */
-  widthClass?: string;
-}
-
-/**
- * YouTube embed with ALL YouTube branding hidden: nocookie domain, no controls,
- * no logo, no end screen (loop+playlist restarts forever so suggested videos —
- * other channels' branding — never appear). Viewers only see the Foundation
- * badge and Foundation-branded Play/Pause + Sound/Mute buttons, which drive the
- * player via postMessage (iframe is pointer-events-none).
- */
-const BrandedVideo: React.FC<BrandedVideoProps> = ({
-  videoId,
-  title,
-  extraParams = '',
-  aspectClass = 'aspect-video',
-  widthClass = '',
-}) => {
-  const iframeRef = React.useRef<HTMLIFrameElement>(null);
-  const [isMuted, setIsMuted] = React.useState(true);
-  const [isPlaying, setIsPlaying] = React.useState(true);
-
-  const sendPlayerCommand = (func: string, args: unknown[] = []) => {
-    iframeRef.current?.contentWindow?.postMessage(
-      JSON.stringify({ event: 'command', func, args }),
-      '*',
-    );
-  };
-
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  // hd=1: ask the player for the best rendition available (without it a small
-  // autoplaying muted embed can settle on 144p/240p and look soft).
-  const embedSrc = `https://www.youtube-nocookie.com/embed/${videoId}?${extraParams}rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&hd=1&enablejsapi=1&loop=1&playlist=${videoId}&origin=${encodeURIComponent(origin)}`;
-
-  return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 ${aspectClass} ${widthClass}`}>
-      <iframe
-        ref={iframeRef}
-        src={embedSrc}
-        title={title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allowFullScreen
-        className="absolute inset-0 h-full w-full border-0 pointer-events-none"
-      />
-      {/* Viewers only see Herbert Mulondo Compassion Foundation — no YouTube icon/branding */}
-      <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
-        Herbert Mulondo Compassion Foundation
-      </span>
-      {/* Foundation-branded playback controls (YouTube's stay hidden) */}
-      <div className="absolute bottom-3 right-3 flex gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            sendPlayerCommand(isPlaying ? 'pauseVideo' : 'playVideo');
-            setIsPlaying(!isPlaying);
-          }}
-          aria-label={isPlaying ? 'Pause video' : 'Play video'}
-          className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
-        >
-          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          {isPlaying ? 'Pause' : 'Play'}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            sendPlayerCommand(isMuted ? 'unMute' : 'mute');
-            setIsMuted(!isMuted);
-          }}
-          aria-label={isMuted ? 'Turn sound on' : 'Mute video'}
-          className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
-        >
-          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-          {isMuted ? 'Sound On' : 'Mute'}
-        </button>
-      </div>
-    </div>
-  );
-};
 
 /**
  * Herbert Mulondo Compassion Foundation — standalone page.
@@ -154,6 +63,11 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             { id: 'community-projects', label: 'Community Projects' },
             { id: 'christmas-phase-one', label: 'Christmas Phase One' },
             { id: 'elderly-blanket', label: 'Elderly Blanket Project' },
+            { id: 'paarl-elderly-blanket', label: 'Paarl Elderly Blanket' },
+            { id: 'paarl-food-parcel', label: 'Paarl Food Parcels' },
+            { id: 'meaty-bones-phase-one', label: 'Meaty Bones Phase One' },
+            { id: 'meaty-bones-phase-two', label: 'Meaty Bones Phase Two' },
+            { id: 'meaty-bones-phase-three', label: 'Meaty Bones Phase Three' },
             { id: 'bovlei-primary', label: 'Bovlei Primary School' },
             { id: 'groenheuwel-primary', label: 'Groenheuwel Primary' },
             { id: 'groenheuwel-phase-two', label: 'Groenheuwel Phase Two' },
@@ -260,6 +174,126 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                   alt="Elderly Blanket Project"
                   decoding="async"
                   className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-blue-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Paarl Centre for the Elderly Blanket Project — separate option */}
+        <section id="paarl-elderly-blanket" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-teal-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-bold rounded-full">
+              Paarl · Elderly Care
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Paarl Centre for the Elderly Blanket Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 4 }, (_, i) => `paarl-blanket-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/paarl-elderly-blanket/${file}`}
+                  alt="Paarl Centre for the Elderly Blanket Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-teal-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Paarl Centre for the Elderly Food Parcel Project — separate option */}
+        <section id="paarl-food-parcel" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-rose-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-bold rounded-full">
+              Paarl · Food Parcels
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Paarl Centre for the Elderly Food Parcel Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 11 }, (_, i) => `paarl-food-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/paarl-food-parcel/${file}`}
+                  alt="Paarl Centre for the Elderly Food Parcel Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-rose-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Meaty Bones Phase One Project — separate option */}
+        <section id="meaty-bones-phase-one" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-orange-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-bold rounded-full">
+              Meaty Bones · Phase One
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Meaty Bones Phase One Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 8 }, (_, i) => `meaty-bones-p1-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/meaty-bones-phase-one/${file}`}
+                  alt="Meaty Bones Phase One Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-orange-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Meaty Bones Phase Two Project — separate option */}
+        <section id="meaty-bones-phase-two" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-red-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-red-500/10 border border-red-500/30 text-red-300 text-xs font-bold rounded-full">
+              Meaty Bones · Phase Two
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Meaty Bones Phase Two Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 9 }, (_, i) => `meaty-bones-p2-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/meaty-bones-phase-two/${file}`}
+                  alt="Meaty Bones Phase Two Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-red-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Meaty Bones Phase Three Project — separate option */}
+        <section id="meaty-bones-phase-three" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-fuchsia-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-fuchsia-500/10 border border-fuchsia-500/30 text-fuchsia-300 text-xs font-bold rounded-full">
+              Meaty Bones · Phase Three
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Meaty Bones Phase Three Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 11 }, (_, i) => `meaty-bones-p3-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/meaty-bones-phase-three/${file}`}
+                  alt="Meaty Bones Phase Three Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-fuchsia-500/50 transition-colors"
                 />
               ))}
             </div>

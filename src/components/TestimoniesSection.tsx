@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Quote, Sparkles, Check, Send, Play } from 'lucide-react';
+import BrandedVideo from './BrandedVideo';
 import { useContent } from '../context/ContentContext';
 import { api, errorMessage } from '../lib/api';
 import { useToast } from './Toast';
@@ -84,28 +85,16 @@ export const TestimoniesSection: React.FC = () => {
                   key={video.id}
                   className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 shadow-md"
                 >
-                  <div className="aspect-video">
-                    <iframe
-                      className="h-full w-full"
-                      src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
-                      title={video.title}
-                      loading="lazy"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                    <div className="text-sm font-bold text-white">{video.title}</div>
-                    <a
-                      href={`https://youtu.be/${video.youtubeId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-300 hover:text-blue-200"
-                    >
-                      <Play className="h-3.5 w-3.5" />
-                      Watch on YouTube
-                    </a>
+                  {/* In-site branded player: no YouTube chrome, no watermark,
+                      no links — clicking can never take the visitor to YouTube. */}
+                  <BrandedVideo
+                    videoId={video.youtubeId}
+                    title={video.title}
+                    brand="Revival Church International"
+                    autoplay={false}
+                  />
+                  <div className="px-4 py-3 text-sm font-bold text-white">
+                    {video.title}
                   </div>
                 </div>
               ))}

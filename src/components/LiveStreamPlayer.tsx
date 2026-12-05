@@ -81,7 +81,7 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
-            className="absolute inset-0 h-full w-full border-0"
+            className="absolute inset-0 h-full w-full border-0 pointer-events-none select-none"
           />
 
           {/* RCI broadcast chrome — drawn over the player, never blocking its controls */}
@@ -101,8 +101,11 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
             </div>
           )}
 
-          {/* RCI-branded controls (YouTube controls are disabled) */}
-          <div className="absolute right-3 bottom-3 z-10 flex items-center gap-1.5">
+          {/* RCI-branded control bar. The bar is opaque and spans the full
+              width so it also covers the corner where the player paints its
+              watermark (that watermark is drawn INSIDE the iframe, so it can
+              only be hidden by covering it). YouTube's own controls stay hidden. */}
+          <div className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-end gap-1.5 border-t border-white/10 bg-slate-950 px-3 py-2">
             <button
               type="button"
               onClick={toggleMute}

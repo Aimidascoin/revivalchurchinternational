@@ -143,11 +143,7 @@ export const Footer: React.FC<FooterProps> = ({
               {navLinks.map((link) => (
                 <li key={link.label}>
                   <button
-                    onClick={() =>
-                      link.page === 'watch'
-                        ? window.open('https://www.youtube.com/@HerbertMulondo', '_blank', 'noopener,noreferrer')
-                        : onNavigate(link.page)
-                    }
+                    onClick={() => onNavigate(link.page)}
                     className="text-left hover:text-white"
                   >
                     {link.label}
