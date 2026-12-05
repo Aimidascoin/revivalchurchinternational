@@ -416,7 +416,7 @@ export const LIVE_STREAM: LiveStreamConfig = {
   // channel discovery can no longer override which video is embedded; a
   // scheduled broadcast auto-starts playing the moment it goes live on YouTube.
   // A committed value here takes precedence over VITE_YOUTUBE_LIVE_ID.
-  youtubeId: 'v6Z1YU86QrI',
+  youtubeId: 'S1mreK-1zHo',
   rtmpIngestUrl: 'rtmp://a.rtmp.youtube.com/live2',
   streamKeyEnv: 'YOUTUBE_STREAM_KEY (repo secret)',
   schedule: 'Sun 09:30 & 19:00 SAST · Midweek 19:00 SAST',

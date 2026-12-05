@@ -68,6 +68,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             { id: 'meaty-bones-phase-one', label: 'Meaty Bones Phase One' },
             { id: 'meaty-bones-phase-two', label: 'Meaty Bones Phase Two' },
             { id: 'meaty-bones-phase-three', label: 'Meaty Bones Phase Three' },
+            { id: 'meaty-bones-phase-four', label: 'Meaty Bones Phase Four' },
             { id: 'bovlei-primary', label: 'Bovlei Primary School' },
             { id: 'groenheuwel-primary', label: 'Groenheuwel Primary' },
             { id: 'groenheuwel-phase-two', label: 'Groenheuwel Phase Two' },
@@ -296,6 +297,44 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                   className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-fuchsia-500/50 transition-colors"
                 />
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Meaty Bones Phase Four Project — separate option */}
+        <section id="meaty-bones-phase-four" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-teal-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-bold rounded-full">
+              Meaty Bones · Phase Four
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Meaty Bones Phase Four Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 8 }, (_, i) => `meaty-bones-p4-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/meaty-bones-phase-four/${file}`}
+                  alt="Meaty Bones Phase Four Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-teal-500/50 transition-colors"
+                />
+              ))}
+            </div>
+
+            {/* Project video — this clip's best rendition on YouTube is 360p
+                (638x360), so it is capped near its native width: any larger box
+                would upscale it and look soft. hd=1 picks the best rendition. */}
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                Project Video
+              </h3>
+              <BrandedVideo
+                videoId="cLDNcUnyTwk"
+                title="Herbert Mulondo Compassion Foundation — Meaty Bones Phase Four Project video"
+                widthClass="max-w-[640px] mx-auto"
+              />
             </div>
           </div>
         </section>
