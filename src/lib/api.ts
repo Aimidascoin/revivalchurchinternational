@@ -3,20 +3,17 @@ import {
   CAMPUSES,
   MINISTRIES,
   PATHWAY_STEPS,
-  SERMONS,
   STATEMENT_OF_FAITH,
   TESTIMONIES,
   UPCOMING_EVENTS,
   VIDEO_TESTIMONIES,
   type Campus,
   type Ministry,
-  type Sermon,
 } from '../data/churchData';
 
 export interface SiteContent {
   campuses: Campus[];
   ministries: Ministry[];
-  sermons: Sermon[];
   pathway: typeof PATHWAY_STEPS;
   events: typeof UPCOMING_EVENTS;
   testimonies: typeof TESTIMONIES;
@@ -28,7 +25,6 @@ export interface SiteContent {
 export const localSiteContent: SiteContent = {
   campuses: CAMPUSES,
   ministries: MINISTRIES,
-  sermons: SERMONS,
   pathway: PATHWAY_STEPS,
   events: UPCOMING_EVENTS,
   testimonies: TESTIMONIES,

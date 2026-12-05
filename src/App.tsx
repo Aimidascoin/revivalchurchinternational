@@ -138,7 +138,6 @@ export default function App() {
             onNavigateHome={() => handleNavigate('home')}
             onOpenGive={() => handleNavigate('give')}
             onOpenPrayer={() => handleNavigate('care')}
-            onOpenLive={openLive}
           />
         )}
 
