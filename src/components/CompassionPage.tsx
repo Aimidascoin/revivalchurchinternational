@@ -146,6 +146,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             { id: 'christmas-phase-one', label: 'Christmas Phase One' },
             { id: 'elderly-blanket', label: 'Elderly Blanket Project' },
             { id: 'bovlei-primary', label: 'Bovlei Primary School' },
+            { id: 'groenheuwel-primary', label: 'Groenheuwel Primary' },
             { id: 'klapmuts', label: 'Klapmuts Community Project' },
           ].map((item) => (
             <button
@@ -293,6 +294,49 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                 <BrandedVideo
                   videoId="Xaxd47UXFTQ"
                   title="Bovlei Primary School Wellington Project video 2"
+                  aspectClass="aspect-[9/16]"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Groenheuwel Primary School Phase One Project — separate option */}
+        <section id="groenheuwel-primary" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-sky-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-bold rounded-full">
+              Groenheuwel
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Groenheuwel Primary School Phase One Project
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 9 }, (_, i) => `groenheuwel-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/groenheuwel-primary/${file}`}
+                  alt="Groenheuwel Primary School Phase One Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-sky-500/50 transition-colors"
+                />
+              ))}
+            </div>
+
+            {/* YouTube Shorts — same hidden-branding treatment as the Foundation video */}
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                Project Videos
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <BrandedVideo
+                  videoId="D61zfYja5hs"
+                  title="Groenheuwel Primary School Phase One Project video 1"
+                  aspectClass="aspect-[9/16]"
+                />
+                <BrandedVideo
+                  videoId="_Y7RpJeKUQs"
+                  title="Groenheuwel Primary School Phase One Project video 2"
                   aspectClass="aspect-[9/16]"
                 />
               </div>
