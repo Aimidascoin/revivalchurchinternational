@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, HeartHandshake } from 'lucide-react';
+import { ArrowLeft, HeartHandshake, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 
 interface CompassionPageProps {
   onNavigateHome: () => void;
@@ -20,6 +20,30 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
   onOpenGive,
   onRequestEmergency,
 }) => {
+  // Foundation video controls — commands go to the embed via postMessage so
+  // YouTube's own chrome (logo, control bar, end screen) stays hidden.
+  const iframeRef = React.useRef<HTMLIFrameElement>(null);
+  const [isMuted, setIsMuted] = React.useState(true);
+  const [isPlaying, setIsPlaying] = React.useState(true);
+
+  const sendPlayerCommand = (func: string, args: unknown[] = []) => {
+    iframeRef.current?.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      '*',
+    );
+  };
+
+  // Jump to a section WITHOUT touching the URL hash — the app router sends any
+  // unknown hash back to the home page, so anchor links are not safe here.
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  // loop+playlist: restarts forever so YouTube never shows its end screen
+  // (suggested videos = other channels' branding would break the Foundation look).
+  const embedSrc = `https://www.youtube-nocookie.com/embed/J5lz2M1Cksk?start=13&rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=J5lz2M1Cksk&origin=${encodeURIComponent(origin)}`;
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-10">
@@ -46,8 +70,31 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
           </button>
         </div>
 
+        {/* Section jump-nav — buttons, not anchor links (unknown hashes route home) */}
+        <nav
+          aria-label="Foundation sections"
+          className="flex flex-wrap gap-2 -mt-4"
+        >
+          {[
+            { id: 'foundation', label: 'Foundation' },
+            { id: 'community-projects', label: 'Community Projects' },
+            { id: 'elderly-blanket', label: 'Elderly Blanket Project' },
+            { id: 'bovlei-primary', label: 'Bovlei Primary School' },
+            { id: 'klapmuts', label: 'Klapmuts Community Project' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToSection(item.id)}
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-950 border border-slate-700 hover:border-emerald-500/60 text-[11px] sm:text-xs font-bold text-slate-300 hover:text-emerald-200 transition-all cursor-pointer"
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
         {/* Foundation */}
-        <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+        <section id="foundation" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
           <div className="space-y-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold rounded-full">
               <HeartHandshake className="w-3.5 h-3.5" />
@@ -82,7 +129,8 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             </h3>
             <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/J5lz2M1Cksk?start=13&rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&enablejsapi=1"
+                ref={iframeRef}
+                src={embedSrc}
                 title="Herbert Mulondo Compassion Foundation"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                 referrerPolicy="strict-origin-when-cross-origin"
@@ -93,11 +141,38 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
               <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
                 Herbert Mulondo Compassion Foundation
               </span>
+              {/* Foundation-branded playback controls (YouTube's stay hidden) */}
+              <div className="absolute bottom-3 right-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sendPlayerCommand(isPlaying ? 'pauseVideo' : 'playVideo');
+                    setIsPlaying(!isPlaying);
+                  }}
+                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                  className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
+                >
+                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  {isPlaying ? 'Pause' : 'Play'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sendPlayerCommand(isMuted ? 'unMute' : 'mute');
+                    setIsMuted(!isMuted);
+                  }}
+                  aria-label={isMuted ? 'Turn sound on' : 'Mute video'}
+                  className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
+                >
+                  {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                  {isMuted ? 'Sound On' : 'Mute'}
+                </button>
+              </div>
             </div>
           </div>
 
           {/* Some of our Community Projects — original HD photos, served unmodified */}
-          <div className="pt-6 space-y-4">
+          <div id="community-projects" className="pt-6 space-y-4 scroll-mt-28">
             <h3 className="text-xl sm:text-2xl font-extrabold text-white">
               Some of our Community Projects
             </h3>
@@ -125,7 +200,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
         </section>
 
         {/* Elderly Blanket Project — separate option */}
-        <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+        <section id="elderly-blanket" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
           <div className="space-y-4">
             <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-bold rounded-full">
               Elderly Care
@@ -152,7 +227,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
         </section>
 
         {/* Bovlei Primary School Wellington Project — separate option */}
-        <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+        <section id="bovlei-primary" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
           <div className="space-y-4">
             <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold rounded-full">
               Wellington
@@ -178,7 +253,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
         </section>
 
         {/* Klapmuts Community Project — separate option */}
-        <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+        <section id="klapmuts" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
           <div className="space-y-4">
             <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold rounded-full">
               Klapmuts
