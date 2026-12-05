@@ -407,8 +407,6 @@ export interface LiveStreamConfig {
   streamKeyEnv: string;
   /** Human readable broadcast schedule shown in the offline state. */
   schedule: string;
-  /** Channel viewers are sent to for reminders and replays. */
-  channelUrl: string;
 }
 
 export const LIVE_STREAM: LiveStreamConfig = {
@@ -420,5 +418,4 @@ export const LIVE_STREAM: LiveStreamConfig = {
   rtmpIngestUrl: 'rtmp://a.rtmp.youtube.com/live2',
   streamKeyEnv: 'YOUTUBE_STREAM_KEY (repo secret)',
   schedule: 'Sun 09:30 & 19:00 SAST · Midweek 19:00 SAST',
-  channelUrl: 'https://www.youtube.com/@HerbertMulondo',
 };

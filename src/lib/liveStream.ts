@@ -6,7 +6,6 @@ export interface LiveStreamConfig {
   rtmpIngestUrl: string;
   streamKeyEnv: string;
   schedule: string;
-  channelUrl: string;
 }
 
 export interface LiveStatus {
@@ -31,7 +30,7 @@ let lastOfflineProbeAt = 0;
 
 /**
  * Pinned broadcast id. A committed id in LIVE_STREAM.youtubeId (this app's
- * current stream, e.g. v6Z1YU86QrI) takes precedence so a stale repo var can
+ * current stream, e.g. S1mreK-1zHo) takes precedence so a stale repo var can
  * never shadow it; VITE_YOUTUBE_LIVE_ID is the fallback when nothing is
  * committed. When set, channel discovery / backend can never override which
  * video is embedded — the pinned stream always plays once it goes live.
@@ -48,11 +47,6 @@ export const liveStream: LiveStreamConfig = {
 };
 
 export const hasLiveVideo = resolvedVideoId.length > 0;
-
-/** Canonical watch URL for the configured broadcast (or the channel when unset). */
-export const watchUrl = resolvedVideoId
-  ? `https://www.youtube.com/watch?v=${resolvedVideoId}`
-  : LIVE_STREAM.channelUrl;
 
 export const embedUrl = (options: { autoplay?: boolean; muted?: boolean } = {}) => {
   if (!resolvedVideoId) return null;
