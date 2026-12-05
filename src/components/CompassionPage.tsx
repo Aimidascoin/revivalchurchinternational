@@ -9,19 +9,29 @@ interface CompassionPageProps {
   onRequestEmergency: () => void;
 }
 
+interface BrandedVideoProps {
+  videoId: string;
+  /** Accessible name for the iframe. */
+  title: string;
+  /** Extra embed params (e.g. `start=13&`) placed first in the query string. */
+  extraParams?: string;
+  /** Tailwind aspect class — `aspect-video` (default) or `aspect-[9/16]` for Shorts. */
+  aspectClass?: string;
+}
+
 /**
- * Herbert Mulondo Compassion Foundation — standalone page.
- *
- * Contains ONLY Foundation content: nothing from the Care page's pastoral
- * prayer altar or pastoral-ministry sections appears here.
+ * YouTube embed with ALL YouTube branding hidden: nocookie domain, no controls,
+ * no logo, no end screen (loop+playlist restarts forever so suggested videos —
+ * other channels' branding — never appear). Viewers only see the Foundation
+ * badge and Foundation-branded Play/Pause + Sound/Mute buttons, which drive the
+ * player via postMessage (iframe is pointer-events-none).
  */
-export const CompassionPage: React.FC<CompassionPageProps> = ({
-  onNavigateHome,
-  onOpenGive,
-  onRequestEmergency,
+const BrandedVideo: React.FC<BrandedVideoProps> = ({
+  videoId,
+  title,
+  extraParams = '',
+  aspectClass = 'aspect-video',
 }) => {
-  // Foundation video controls — commands go to the embed via postMessage so
-  // YouTube's own chrome (logo, control bar, end screen) stays hidden.
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
   const [isMuted, setIsMuted] = React.useState(true);
   const [isPlaying, setIsPlaying] = React.useState(true);
@@ -33,16 +43,71 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
     );
   };
 
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const embedSrc = `https://www.youtube-nocookie.com/embed/${videoId}?${extraParams}rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${videoId}&origin=${encodeURIComponent(origin)}`;
+
+  return (
+    <div className={`relative w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950 ${aspectClass}`}>
+      <iframe
+        ref={iframeRef}
+        src={embedSrc}
+        title={title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+        className="absolute inset-0 h-full w-full border-0 pointer-events-none"
+      />
+      {/* Viewers only see Herbert Mulondo Compassion Foundation — no YouTube icon/branding */}
+      <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
+        Herbert Mulondo Compassion Foundation
+      </span>
+      {/* Foundation-branded playback controls (YouTube's stay hidden) */}
+      <div className="absolute bottom-3 right-3 flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            sendPlayerCommand(isPlaying ? 'pauseVideo' : 'playVideo');
+            setIsPlaying(!isPlaying);
+          }}
+          aria-label={isPlaying ? 'Pause video' : 'Play video'}
+          className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
+        >
+          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          {isPlaying ? 'Pause' : 'Play'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            sendPlayerCommand(isMuted ? 'unMute' : 'mute');
+            setIsMuted(!isMuted);
+          }}
+          aria-label={isMuted ? 'Turn sound on' : 'Mute video'}
+          className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
+        >
+          {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          {isMuted ? 'Sound On' : 'Mute'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Herbert Mulondo Compassion Foundation — standalone page.
+ *
+ * Contains ONLY Foundation content: nothing from the Care page's pastoral
+ * prayer altar or pastoral-ministry sections appears here.
+ */
+export const CompassionPage: React.FC<CompassionPageProps> = ({
+  onNavigateHome,
+  onOpenGive,
+  onRequestEmergency,
+}) => {
   // Jump to a section WITHOUT touching the URL hash — the app router sends any
   // unknown hash back to the home page, so anchor links are not safe here.
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  // loop+playlist: restarts forever so YouTube never shows its end screen
-  // (suggested videos = other channels' branding would break the Foundation look).
-  const embedSrc = `https://www.youtube-nocookie.com/embed/J5lz2M1Cksk?start=13&rel=0&modestbranding=1&controls=0&iv_load_policy=3&fs=0&disablekb=1&playsinline=1&autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=J5lz2M1Cksk&origin=${encodeURIComponent(origin)}`;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
@@ -78,6 +143,7 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
           {[
             { id: 'foundation', label: 'Foundation' },
             { id: 'community-projects', label: 'Community Projects' },
+            { id: 'christmas-phase-one', label: 'Christmas Phase One' },
             { id: 'elderly-blanket', label: 'Elderly Blanket Project' },
             { id: 'bovlei-primary', label: 'Bovlei Primary School' },
             { id: 'klapmuts', label: 'Klapmuts Community Project' },
@@ -127,51 +193,14 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             <h3 className="text-xl sm:text-2xl font-extrabold text-white">
               Herbert Mulondo Compassion Foundation
             </h3>
-            <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
-              <iframe
-                ref={iframeRef}
-                src={embedSrc}
-                title="Herbert Mulondo Compassion Foundation"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full border-0 pointer-events-none"
-              />
-              {/* Viewers only see Herbert Mulondo Compassion Foundation — no YouTube icon/branding */}
-              <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-emerald-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
-                Herbert Mulondo Compassion Foundation
-              </span>
-              {/* Foundation-branded playback controls (YouTube's stay hidden) */}
-              <div className="absolute bottom-3 right-3 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    sendPlayerCommand(isPlaying ? 'pauseVideo' : 'playVideo');
-                    setIsPlaying(!isPlaying);
-                  }}
-                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                  className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
-                >
-                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                  {isPlaying ? 'Pause' : 'Play'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sendPlayerCommand(isMuted ? 'unMute' : 'mute');
-                    setIsMuted(!isMuted);
-                  }}
-                  aria-label={isMuted ? 'Turn sound on' : 'Mute video'}
-                  className="flex items-center gap-1.5 rounded-lg bg-slate-950/85 hover:bg-emerald-600 border border-slate-700 hover:border-emerald-500 px-3 py-1.5 text-[11px] font-bold text-white transition-all cursor-pointer backdrop-blur"
-                >
-                  {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                  {isMuted ? 'Sound On' : 'Mute'}
-                </button>
-              </div>
-            </div>
+            <BrandedVideo
+              videoId="J5lz2M1Cksk"
+              title="Herbert Mulondo Compassion Foundation"
+              extraParams="start=13&"
+            />
           </div>
 
-          {/* Some of our Community Projects — original HD photos, served unmodified */}
+          {/* Some of our Community Projects — HD photos, compressed for fast loading */}
           <div id="community-projects" className="pt-6 space-y-4 scroll-mt-28">
             <h3 className="text-xl sm:text-2xl font-extrabold text-white">
               Some of our Community Projects
@@ -249,6 +278,25 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                 />
               ))}
             </div>
+
+            {/* YouTube Shorts — same hidden-branding treatment as the Foundation video */}
+            <div className="space-y-3 pt-2">
+              <h3 className="text-lg sm:text-xl font-extrabold text-white">
+                Project Videos
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <BrandedVideo
+                  videoId="-cg3vxYrWxY"
+                  title="Bovlei Primary School Wellington Project video 1"
+                  aspectClass="aspect-[9/16]"
+                />
+                <BrandedVideo
+                  videoId="Xaxd47UXFTQ"
+                  title="Bovlei Primary School Wellington Project video 2"
+                  aspectClass="aspect-[9/16]"
+                />
+              </div>
+            </div>
           </div>
         </section>
 
@@ -273,6 +321,30 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                   alt="Klapmuts Community Project"
                   decoding="async"
                   className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-emerald-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Christmas Phase One Community Project — separate option */}
+        <section id="christmas-phase-one" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-rose-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-bold rounded-full">
+              Community Outreach
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Christmas Phase One Community Project
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
+              {Array.from({ length: 16 }, (_, i) => `christmas-${String(i + 1).padStart(2, '0')}.jpg`).map((file) => (
+                <img
+                  key={file}
+                  src={`images/christmas-phase-one/${file}`}
+                  alt="Christmas Phase One Community Project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-rose-500/50 transition-colors"
                 />
               ))}
             </div>
