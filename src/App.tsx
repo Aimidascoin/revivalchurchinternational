@@ -5,6 +5,7 @@ import { ConnectPage } from './components/ConnectPage';
 import { MembershipPage } from './components/MembershipPage';
 import { WatchPage } from './components/WatchPage';
 import { CarePage } from './components/CarePage';
+import { CompassionPage } from './components/CompassionPage';
 import { MinistriesPage } from './components/MinistriesPage';
 import { CampusesPage } from './components/CampusesPage';
 import { GivePage } from './components/GivePage';
@@ -22,6 +23,8 @@ export default function App() {
   const getPageFromHash = (): AppPage => {
     if (typeof window === 'undefined') return 'home';
     const hash = window.location.hash.toLowerCase().replace('#', '');
+    // Herbert Mulondo Compassion Foundation standalone page
+    if (hash.includes('compassion')) return 'compassion';
     if (hash.includes('connect')) return 'connect';
     if (hash.includes('membership')) return 'membership';
     // #watchlive / #live / #livestream open the RCI livestream page as an overlay
@@ -65,6 +68,14 @@ export default function App() {
     setCurrentPage(page);
     window.location.hash = page === 'home' ? '' : page;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Request Emergency Assistance: open the 24/7 prayer / emergency form on Care.
+  const requestEmergency = () => {
+    handleNavigate('care');
+    window.setTimeout(() => {
+      document.getElementById('prayer-altar')?.scrollIntoView({ behavior: 'smooth' });
+    }, 150);
   };
 
   // Open the livestream page and reflect it in the URL (#watchlive).
@@ -134,6 +145,14 @@ export default function App() {
           <CarePage
             onNavigateHome={() => handleNavigate('home')}
             onOpenGive={() => handleNavigate('give')}
+          />
+        )}
+
+        {currentPage === 'compassion' && (
+          <CompassionPage
+            onNavigateHome={() => handleNavigate('home')}
+            onOpenGive={() => setIsGiveOpen(true)}
+            onRequestEmergency={requestEmergency}
           />
         )}
 
