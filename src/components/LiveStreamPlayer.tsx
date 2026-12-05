@@ -3,8 +3,11 @@ import { Users, Volume2, VolumeX, Maximize } from 'lucide-react';
 import { embedUrl, useLiveStatus } from '../lib/liveStream';
 import { LiveIndicator } from './LiveIndicator';
 
-/** Faded still shown while the stream is OFF (moved from the gallery folder). */
-const offlineImg = 'images/offline_thumbnail.png';
+/**
+ * Thumbnail shown while no live stream is on: it stays up from the moment the
+ * broadcast stops until another live stream goes live, then the stream returns.
+ */
+const offlineImg = 'images/offline_thumbnail.jpg';
 
 interface LiveStreamPlayerProps {
   /** Extra classes applied to the 16:9 frame. */
@@ -17,8 +20,9 @@ interface LiveStreamPlayerProps {
  * The broadcast is delivered through the church's private embed (branding
  * suppressed with modestbranding), so viewers only ever see the Revival Church
  * International experience: the flickering green LIVE light, the RCI plate and
- * our own viewer counter. While the stream is offline the frame simply reads
- * OFFLINE — that word disappears the moment the stream goes live.
+ * our own viewer counter. While no live stream is on — before it starts, after
+ * it stops, or when the status can't be confirmed — the frame shows the RCI
+ * offline thumbnail and keeps showing it until another live stream goes live.
  *
  * Encoder/ingest settings stay in the backend (VITE_YOUTUBE_LIVE_ID /
  * YOUTUBE_STREAM_KEY) and are never rendered here.
@@ -26,9 +30,10 @@ interface LiveStreamPlayerProps {
 export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = '' }) => {
   const status = useLiveStatus();
   const embed = embedUrl({ autoplay: true, muted: true });
-  // Render YouTube's own player whenever we have a broadcast id. It shows a
-  // scheduled countdown while waiting and auto-starts playing the moment the
-  // stream goes live — it does not depend on our own fragile is-live probing.
+  // Render YouTube's own player ONLY while a live stream is confirmed. When the
+  // stream stops (or no broadcast is scheduled), we fall back to our own RCI
+  // offline thumbnail instead of YouTube's offline state, and remount the
+  // player automatically once another live stream goes live.
   const hasEmbed = embed !== null;
   const isLive = status.isLive && hasEmbed;
   const viewers = isLive ? status.viewers : null;
@@ -67,11 +72,11 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
       className={`relative aspect-video w-full overflow-hidden bg-slate-950 ${className}`}
       data-live={isLive ? 'true' : 'false'}
     >
-      {hasEmbed ? (
+      {isLive ? (
         <>
           <iframe
             ref={frameRef}
-            src={embed}
+            src={embed ?? undefined}
             title="Revival Church International live service"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             referrerPolicy="strict-origin-when-cross-origin"
@@ -84,7 +89,7 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
             <span className="rounded-md bg-blue-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
               RCI
             </span>
-            {isLive && <LiveIndicator label="LIVE" />}
+            <LiveIndicator label="LIVE" />
           </div>
 
           {viewers !== null && (
@@ -120,21 +125,13 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
           </div>
         </>
       ) : (
-        <>
-          <img
-            src={offlineImg}
-            alt="Revival Church International global gathering"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 h-full w-full object-cover brightness-[0.45] saturate-[0.85]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/50" />
-
-          <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-            <span className="text-3xl font-black uppercase tracking-[0.4em] text-slate-400 drop-shadow sm:text-4xl">
-              {status.loading ? '' : 'Offline'}
-            </span>
-          </div>
-        </>
+        // No live stream: hold this RCI thumbnail until another broadcast goes live.
+        <img
+          src={offlineImg}
+          alt="Revival Church International — no live stream right now"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       )}
     </div>
   );

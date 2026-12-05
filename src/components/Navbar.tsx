@@ -9,6 +9,7 @@ import {
   Play,
   Home,
   GraduationCap,
+  HeartHandshake,
 } from 'lucide-react';
 import { LiveIndicator } from './LiveIndicator';
 import { useLiveStatus } from '../lib/liveStream';
@@ -511,6 +512,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </div>
 
+              {/* Herbert Mulondo Compassion Foundation (separate top-level button) */}
+              <button
+                type="button"
+                onClick={() => handlePageClick('care', '#compassion')}
+                className="group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-900/40 hover:border-emerald-400 shrink-0"
+              >
+                <HeartHandshake className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="flex flex-col leading-none">
+                  <span className="text-[11px] xl:text-xs font-bold text-white group-hover:text-emerald-200 transition-colors whitespace-nowrap">
+                    Herbert Mulondo Compassion Foundation
+                  </span>
+                  <span className="text-[9px] text-emerald-300 font-normal mt-0.5 whitespace-nowrap">
+                    Food Bank &amp; Compassion
+                  </span>
+                </div>
+              </button>
+
               </div>
 
               {/* Menu row 2 (bottom row) */}
@@ -755,6 +773,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <span className="font-bold text-xs">Ministries</span>
               <span className="text-[9px] opacity-80">All Ages</span>
+            </button>
+
+            {/* Herbert Mulondo Compassion Foundation */}
+            <button
+              type="button"
+              onClick={() => handlePageClick('care', '#compassion')}
+              className="px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 hover:text-white hover:bg-emerald-900/40"
+            >
+              <span className="font-bold text-xs flex items-center gap-1">
+                <HeartHandshake className="w-3 h-3" />
+                Herbert Mulondo Compassion Foundation
+              </span>
+              <span className="text-[9px] opacity-80">Food Bank &amp; Compassion</span>
             </button>
 
             {/* 4. Watch Page */}

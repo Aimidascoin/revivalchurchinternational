@@ -144,10 +144,12 @@ export const fetchLiveStatus = async (): Promise<LiveStatus> => {
     }
   }
 
-  // Degraded assumption: a configured broadcast id is treated as live so the
-  // real player (which renders YouTube's own offline state) is never hidden.
+  // Degraded: status could not be read, so live is NOT claimed. isLive is only
+  // ever true on positive confirmation from YouTube; anything unknown falls
+  // back to the offline thumbnail rather than hiding it behind a maybe-off
+  // player. `degraded` still records that the status itself was unreadable.
   const fallback: LiveStatus = {
-    isLive: resolvedVideoId.length > 0,
+    isLive: false,
     viewers: null,
     title: null,
     startedAt: null,

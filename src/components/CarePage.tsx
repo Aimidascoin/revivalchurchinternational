@@ -298,6 +298,33 @@ export const CarePage: React.FC<CarePageProps> = ({
             </div>
 
           </div>
+
+          {/* Some of our Community Projects — original HD photos, served unmodified */}
+          <div className="pt-6 space-y-4">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-white">
+              Some of our Community Projects
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {[
+                '20221225_144825.jpg',
+                '20221225_144903.jpg',
+                '20221225_144948.jpg',
+                '20221225_144613.jpg',
+                '20221225_145033.jpg',
+                '20221225_145052.jpg',
+                '20221225_145058.jpg',
+              ].map((file) => (
+                <img
+                  key={file}
+                  src={`images/community-projects/${file}`}
+                  alt="Herbert Mulondo Compassion Foundation community project"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-emerald-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Back to Home CTA */}
