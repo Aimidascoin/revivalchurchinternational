@@ -151,6 +151,32 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
           </div>
         </section>
 
+        {/* Bovlei Primary School Wellington Project — separate option */}
+        <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-amber-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
+          <div className="space-y-4">
+            <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold rounded-full">
+              Wellington
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
+              Bovlei Primary School Wellington Project
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2">
+              {[
+                'bovlei-01.jpg', 'bovlei-02.jpg', 'bovlei-03.jpg', 'bovlei-04.jpg',
+                'bovlei-05.jpg', 'bovlei-06.jpg', 'bovlei-07.jpg', 'bovlei-08.jpg',
+              ].map((file) => (
+                <img
+                  key={file}
+                  src={`images/bovlei-primary/${file}`}
+                  alt="Bovlei Primary School Wellington Project"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-amber-500/50 transition-colors"
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Klapmuts Community Project — separate option */}
         <section className="bg-gradient-to-br from-slate-900 via-slate-950 to-emerald-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
           <div className="space-y-4">
