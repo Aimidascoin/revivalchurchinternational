@@ -747,7 +747,7 @@ app.get(
       // Consent cookie. Without it YouTube serves datacenter IPs a skeleton
       // page with NO videoDetails blocks at all; with it the full player
       // response (incl. isLive/videoId of the active broadcast) is shipped.
-      Cookie: 'SOCS=CAI',
+      Cookie: 'SOCS=CAI; CONSENT=YES+1',
     };
 
     const envId = (process.env.VITE_YOUTUBE_LIVE_ID || '').trim();
@@ -757,29 +757,66 @@ app.get(
     let viewers: number | null = null;
     let degraded = false;
 
-    // 1) Channel /live page — the authoritative live flag.
+    // 1) Channel /live page — the authoritative live flag. Try the @handle
+    //    form first (carries the active broadcast to datacenter IPs with the
+    //    SOCS cookie), then fall back to the /channel/UC…/live form.
+    // Signals for "a broadcast is on air" across YouTube's markup variants:
+    // explicit isLiveNow/isLive, liveBroadcastContent, or the live overlay
+    // subtitle ("N watching now"). A VOD never says "watching now".
+    let liveSignal = false;
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 6000);
-      const response = await fetch(`https://www.youtube.com/channel/${channelId}/live`, {
-        headers: { ...browserHeaders, Accept: 'text/html' },
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-      const html = await response.text();
-      // The /live page carries several videoDetails blocks — a stale scheduled
-      // event (e.g. one from 2020), previews, and the actual on-air stream.
-      // Picking the first one returned the stale event and masked today's
-      // broadcast; scan every block and prefer one flagged live for this channel.
-      const blocks = extractJsonObjects(html, '"videoDetails":');
+      const channelName = '@HerbertMulondo';
+      const liveUrls = [
+        `https://www.youtube.com/${channelName}/live`,
+        `https://www.youtube.com/channel/${channelId}/live`,
+      ];
+      let blocks: string[] = [];
+      let lastStatus = 0;
+      let lastBytes = 0;
+      const pages: string[] = [];
+      for (const url of liveUrls) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 6000);
+        const response = await fetch(url, {
+          headers: { ...browserHeaders, Accept: 'text/html' },
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        const html = await response.text();
+        lastStatus = response.status;
+        lastBytes = html.length;
+        pages.push(html);
+        liveSignal =
+          liveSignal ||
+          /"isLiveNow":true/.test(html) ||
+          /"isLive":true/.test(html) ||
+          /"liveBroadcastContent":"live"/.test(html) ||
+          /\bwatching now\b/i.test(html) ||
+          /\bwatching\b.{0,20}?\bnow\b/i.test(html) ||
+          /"style":"BADGE_STYLE_TYPE_LIVE_NOW"/.test(html);
+        // The /live page carries several videoDetails blocks — a stale
+        // scheduled event (e.g. one from 2020), previews, and the actual
+        // on-air stream. Scan every block and prefer one flagged live.
+        blocks = extractJsonObjects(html, '"videoDetails":');
+        if (blocks.length > 0) {
+          // stop at the first surface that ships player data
+          const picked = pickLiveDetails(blocks, channelId);
+          if (picked?.isLive === true || picked?.videoId) {
+            break;
+          }
+        }
+      }
       const details = pickLiveDetails(blocks, channelId);
       debug.livePage = {
-        status: response.status,
-        bytes: html.length,
+        status: lastStatus,
+        bytes: lastBytes,
         blocks: blocks.length,
+        sample: blocks[0]?.slice(0, 240) ?? null,
         chosen: details?.videoId ?? null,
         isLive: details?.isLive ?? null,
         isUpcoming: details?.isUpcoming ?? null,
+        liveSignal,
+        watchingNow: pages.some((p) => /\bwatching now\b/i.test(p)),
       };
       // The page names the channel's active broadcast (live or scheduled):
       // adopt its id either way, but only an explicit isLive reads as on-air.
@@ -796,6 +833,11 @@ app.get(
       degraded = true;
       debug.livePage = { error: String(error) };
     }
+
+    // A live signal seen anywhere on a /live page that names our channel's
+    // current broadcast reads as on-air, even when this markup variant has no
+    // clean videoDetails.isLive block. Only the live broadcast says "watching
+    // now" / carries a LIVE badge, so a VOD can never trigger it.
 
     // 2) Offline (or the /live page could not be read): fall back to the RSS
     //    feed for the most recent broadcast id and title.
@@ -821,6 +863,12 @@ app.get(
     }
 
     if (!videoId && envId) videoId = envId;
+
+    // Apply the page live signal once the broadcast id is fully resolved
+    // (clean block, RSS fallback, or env pin).
+    if (!isLive && videoId && liveSignal) {
+      isLive = true;
+    }
 
     res.json({
       ok: true,
