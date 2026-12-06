@@ -651,37 +651,78 @@ app.post(
 
 type LiveVideoDetails = {
   videoId?: string;
+  channelId?: string;
   title?: string;
   isLive?: boolean;
   isUpcoming?: boolean;
   viewCount?: string;
 };
 
-/** Returns the JSON object that follows `marker` in `html` (brace-matched). */
-const extractJsonObject = (html: string, marker: string): string | null => {
-  const at = html.indexOf(marker);
-  if (at === -1) return null;
-  const begin = at + marker.length;
-  if (html[begin] !== '{') return null;
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-  for (let i = begin; i < html.length; i += 1) {
-    const char = html[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (char === '\\') escaped = true;
-      else if (char === '"') inString = false;
-      continue;
-    }
-    if (char === '"') inString = true;
-    else if (char === '{') depth += 1;
-    else if (char === '}') {
-      depth -= 1;
-      if (depth === 0) return html.slice(begin, i + 1);
+/** Returns every JSON object that follows `marker` in `html` (brace-matched). */
+export const extractJsonObjects = (html: string, marker: string): string[] => {
+  const found: string[] = [];
+  let from = 0;
+  for (;;) {
+    const at = html.indexOf(marker, from);
+    if (at === -1) break;
+    const begin = at + marker.length;
+    from = begin;
+    if (html[begin] !== '{') continue;
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = begin; i < html.length; i += 1) {
+      const char = html[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (char === '\\') escaped = true;
+        else if (char === '"') inString = false;
+        continue;
+      }
+      if (char === '"') inString = true;
+      else if (char === '{') depth += 1;
+      else if (char === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          found.push(html.slice(begin, i + 1));
+          break;
+        }
+      }
     }
   }
-  return null;
+  return found;
+};
+
+/**
+ * Picks the channel's current broadcast from every `videoDetails` block on the
+ * page. A /live page can carry several player responses (a stale scheduled
+ * event from years ago, a preview, the actual on-air stream) and the FIRST
+ * block is not reliably the active one — preferring an explicitly live block
+ * for this channel is what makes discovery land on today's stream.
+ */
+export const pickLiveDetails = (
+  blocks: string[],
+  channelId: string,
+): LiveVideoDetails | null => {
+  const parsed: LiveVideoDetails[] = [];
+  for (const raw of blocks) {
+    try {
+      const details = JSON.parse(raw) as LiveVideoDetails;
+      if (details && typeof details === 'object' && details.videoId) parsed.push(details);
+    } catch {
+      /* skip unparseable block */
+    }
+  }
+  const own = parsed.filter(
+    (details) => !details.channelId || details.channelId === channelId,
+  );
+  return (
+    own.find((details) => details.isLive === true) ??
+    // Never let a stale scheduled event (isUpcoming) shadow a real VOD.
+    own.find((details) => details.isUpcoming !== true) ??
+    own[0] ??
+    null
+  );
 };
 
 /**
@@ -722,19 +763,17 @@ app.get(
       });
       clearTimeout(timeout);
       const html = await response.text();
-      const block = extractJsonObject(html, '"videoDetails":');
-      let details: LiveVideoDetails | null = null;
-      if (block) {
-        try {
-          details = JSON.parse(block) as LiveVideoDetails;
-        } catch (error) {
-          debug.parse = String(error);
-        }
-      }
+      // The /live page carries several videoDetails blocks — a stale scheduled
+      // event (e.g. one from 2020), previews, and the actual on-air stream.
+      // Picking the first one returned the stale event and masked today's
+      // broadcast; scan every block and prefer one flagged live for this channel.
+      const blocks = extractJsonObjects(html, '"videoDetails":');
+      const details = pickLiveDetails(blocks, channelId);
       debug.livePage = {
         status: response.status,
         bytes: html.length,
-        hasDetails: Boolean(details),
+        blocks: blocks.length,
+        chosen: details?.videoId ?? null,
         isLive: details?.isLive ?? null,
         isUpcoming: details?.isUpcoming ?? null,
       };

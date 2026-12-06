@@ -32,8 +32,10 @@ let lastOfflineProbeAt = 0;
  * Pinned broadcast id. A committed id in LIVE_STREAM.youtubeId (this app's
  * current stream, e.g. S1mreK-1zHo) takes precedence so a stale repo var can
  * never shadow it; VITE_YOUTUBE_LIVE_ID is the fallback when nothing is
- * committed. When set, channel discovery / backend can never override which
- * video is embedded — the pinned stream always plays once it goes live.
+ * committed. The pin is the OFFLINE fallback: while no broadcast is confirmed
+ * live it is always the id embedded. When the backend confirms a live
+ * broadcast under a different id, live discovery wins and that id is embedded
+ * instead (each OBS broadcast gets a fresh YouTube id the pin can't know).
  */
 const pinnedId = (LIVE_STREAM.youtubeId.trim() || (envId && envId.length > 0 ? envId : '')).trim();
 
@@ -100,8 +102,12 @@ export const fetchLiveStatus = async (): Promise<LiveStatus> => {
         };
         const data = payload?.data;
         if (data?.videoId) {
-          // A pinned id always wins over what channel discovery returns.
-          if (!pinnedId) resolvedVideoId = data.videoId;
+          // Live discovery beats the pin: when the backend confirms a broadcast
+          // is on air and names it, THAT id is the current stream and gets
+          // embedded (each broadcast gets a new id the pin can't know). While
+          // offline the pin stays authoritative and discovery never overrides it.
+          if (data.isLive === true) resolvedVideoId = data.videoId;
+          else if (!pinnedId) resolvedVideoId = data.videoId;
           const backendStatus: LiveStatus = {
             isLive: data.isLive === true,
             viewers: typeof data.viewers === 'number' ? data.viewers : null,
@@ -115,12 +121,16 @@ export const fetchLiveStatus = async (): Promise<LiveStatus> => {
           // "offline" verdict is re-checked from the visitor's own browser,
           // where the IFrame API reports the real isLive flag (a scheduled or
           // ended broadcast still reads false here, so a positive is trusted).
+          // The probe targets resolvedVideoId — the id that would actually be
+          // embedded — never data.videoId, which may be a stale event from the
+          // channel page and can't tell us whether the real stream is on air.
           // The re-check is throttled: confirming "offline" costs a hidden
           // player, and the shared poll runs every 45s.
+          const probeId = resolvedVideoId || data.videoId;
           const now = Date.now();
-          if (now - lastOfflineProbeAt >= OFFLINE_RECHECK_MS) {
+          if (probeId && now - lastOfflineProbeAt >= OFFLINE_RECHECK_MS) {
             lastOfflineProbeAt = now;
-            const browserStatus = await fetchIframeStatus(data.videoId);
+            const browserStatus = await fetchIframeStatus(probeId);
             if (browserStatus?.isLive) {
               return {
                 isLive: true,
