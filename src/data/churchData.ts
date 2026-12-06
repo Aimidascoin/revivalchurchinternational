@@ -410,11 +410,12 @@ export interface LiveStreamConfig {
 }
 
 export const LIVE_STREAM: LiveStreamConfig = {
-  // Pinned RCI broadcast (Supernatural Bible School livestream). When set,
-  // channel discovery can no longer override which video is embedded; a
-  // scheduled broadcast auto-starts playing the moment it goes live on YouTube.
+  // Pinned RCI broadcast. The pin is the OFFLINE fallback: while no broadcast
+  // is confirmed live it is what gets embedded. When the backend confirms a
+  // live broadcast under a different id, live discovery wins and that id is
+  // embedded instead (each OBS/RTMP broadcast gets a fresh YouTube id).
   // A committed value here takes precedence over VITE_YOUTUBE_LIVE_ID.
-  youtubeId: 'S1mreK-1zHo',
+  youtubeId: 'F0mXt04yAqg',
   rtmpIngestUrl: 'rtmp://a.rtmp.youtube.com/live2',
   streamKeyEnv: 'YOUTUBE_STREAM_KEY (repo secret)',
   schedule: 'Sun 09:30 & 19:00 SAST · Midweek 19:00 SAST',

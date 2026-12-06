@@ -744,6 +744,10 @@ app.get(
       'User-Agent':
         'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
       'Accept-Language': 'en-US,en;q=0.9',
+      // Consent cookie. Without it YouTube serves datacenter IPs a skeleton
+      // page with NO videoDetails blocks at all; with it the full player
+      // response (incl. isLive/videoId of the active broadcast) is shipped.
+      Cookie: 'SOCS=CAI',
     };
 
     const envId = (process.env.VITE_YOUTUBE_LIVE_ID || '').trim();
