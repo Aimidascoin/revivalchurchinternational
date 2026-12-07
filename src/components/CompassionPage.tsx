@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowLeft, HeartHandshake } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ChevronLeft, ChevronRight, HeartHandshake, X } from 'lucide-react';
 import BrandedVideo from './BrandedVideo';
 
 interface CompassionPageProps {
@@ -27,8 +27,52 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  // Click-to-enlarge photo viewer: clicking any photo on this page opens it
+  // full-screen, with previous/next stepping through every photo on the page.
+  const [lightbox, setLightbox] = useState<{ items: { src: string; alt: string }[]; index: number } | null>(null);
+
+  const openLightbox = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    // Only real content photos — never the viewer's own image or any icon.
+    if (target.tagName !== 'IMG' || target.closest('[data-lightbox]')) return;
+    const images = Array.from(event.currentTarget.querySelectorAll('img')).filter(
+      (img) => !img.closest('[data-lightbox]'),
+    );
+    const index = images.indexOf(target as HTMLImageElement);
+    if (index === -1) return;
+    setLightbox({
+      items: images.map((img) => ({ src: img.src, alt: img.alt })),
+      index,
+    });
+  };
+
+  // Keyboard navigation + background scroll lock while the viewer is open.
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(null);
+      else if (event.key === 'ArrowRight') {
+        setLightbox((state) => (state ? { ...state, index: (state.index + 1) % state.items.length } : state));
+      } else if (event.key === 'ArrowLeft') {
+        setLightbox((state) =>
+          state ? { ...state, index: (state.index - 1 + state.items.length) % state.items.length } : state,
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [lightbox]);
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8">
+    <div
+      onClick={openLightbox}
+      className="min-h-screen bg-slate-950 text-slate-100 py-10 px-4 sm:px-6 lg:px-8 [&_img]:cursor-zoom-in"
+    >
       <div className="max-w-4xl mx-auto space-y-10">
         {/* Top Breadcrumb Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
@@ -508,6 +552,73 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
           </div>
         </section>
       </div>
+
+      {/* Photo viewer — click any photo to enlarge it full-screen */}
+      {lightbox && (
+        <div
+          data-lightbox
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo viewer"
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+        >
+          <button
+            type="button"
+            onClick={() => setLightbox(null)}
+            aria-label="Close photo viewer"
+            className="absolute top-4 right-4 p-2 rounded-lg bg-slate-900/80 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <img
+            src={lightbox.items[lightbox.index].src}
+            alt={lightbox.items[lightbox.index].alt}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[80vh] max-w-full object-contain rounded-xl border border-slate-800 shadow-2xl"
+          />
+
+          <div className="mt-4 flex items-center gap-3 text-xs text-slate-400">
+            <span>{lightbox.items[lightbox.index].alt}</span>
+            <span aria-hidden="true">·</span>
+            <span>
+              {lightbox.index + 1} / {lightbox.items.length}
+            </span>
+          </div>
+
+          {lightbox.items.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous photo"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLightbox((state) =>
+                    state ? { ...state, index: (state.index - 1 + state.items.length) % state.items.length } : state,
+                  );
+                }}
+                className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/80 border border-slate-700 text-slate-200 hover:text-white hover:bg-slate-800 cursor-pointer"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next photo"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setLightbox((state) =>
+                    state ? { ...state, index: (state.index + 1) % state.items.length } : state,
+                  );
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/80 border border-slate-700 text-slate-200 hover:text-white hover:bg-slate-800 cursor-pointer"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 };
