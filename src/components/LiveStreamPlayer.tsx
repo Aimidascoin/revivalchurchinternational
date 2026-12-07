@@ -12,6 +12,11 @@ const offlineImg = 'images/offline_thumbnail.jpg';
 interface LiveStreamPlayerProps {
   /** Extra classes applied to the 16:9 frame. */
   className?: string;
+  /**
+   * Fill the parent box instead of keeping a 16:9 aspect ratio. Used by the
+   * live theater so the stream can grow to the full height of the screen.
+   */
+  fill?: boolean;
 }
 
 /**
@@ -27,7 +32,10 @@ interface LiveStreamPlayerProps {
  * Encoder/ingest settings stay in the backend (VITE_YOUTUBE_LIVE_ID /
  * YOUTUBE_STREAM_KEY) and are never rendered here.
  */
-export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = '' }) => {
+export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({
+  className = '',
+  fill = false,
+}) => {
   const status = useLiveStatus();
   const embed = embedUrl({ autoplay: true, muted: true });
   // Render YouTube's own player ONLY while a live stream is confirmed. When the
@@ -69,7 +77,7 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
   return (
     <div
       ref={frameBoxRef}
-      className={`relative aspect-video w-full overflow-hidden bg-slate-950 ${className}`}
+      className={`relative ${fill ? 'h-full w-full' : 'aspect-video w-full'} overflow-hidden bg-slate-950 ${className}`}
       data-live={isLive ? 'true' : 'false'}
     >
       {isLive ? (
@@ -84,8 +92,18 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
             className="absolute inset-0 h-full w-full border-0 pointer-events-none select-none"
           />
 
+          {/* Brand curtain: greys out the edges where the embed paints its
+              YouTube watermark/wordmark. The iframe itself never receives
+              pointer events, so nothing can be hovered or clicked through to
+              YouTube — viewers stay inside the RCI experience. */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-[4]">
+            <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-950/90 via-slate-950/55 to-transparent" />
+            <div className="absolute right-0 top-0 h-14 w-52 bg-gradient-to-bl from-slate-950/90 via-slate-950/50 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent" />
+          </div>
+
           {/* RCI broadcast chrome — drawn over the player, never blocking its controls */}
-          <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2">
+          <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2">
             <span className="rounded-md bg-blue-600 px-2 py-1 text-[10px] font-black tracking-widest text-white shadow-lg">
               RCI
             </span>
@@ -93,7 +111,7 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({ className = 
           </div>
 
           {viewers !== null && (
-            <div className="pointer-events-none absolute right-3 top-3">
+            <div className="pointer-events-none absolute right-3 top-3 z-10">
               <span className="inline-flex items-center gap-1.5 rounded border border-white/10 bg-slate-950/75 px-2.5 py-1 font-mono text-[11px] font-bold text-white backdrop-blur">
                 <Users className="h-3 w-3 text-emerald-400" />
                 {viewers.toLocaleString()} watching

@@ -42,10 +42,18 @@ export default function App() {
 
   const [isLiveOpen, setIsLiveOpen] = useState(false);
   const [isGiveOpen, setIsGiveOpen] = useState(false);
+  const [giveIntent, setGiveIntent] = useState<{ fund?: string; amount?: string }>({});
   const [isVisitOpen, setIsVisitOpen] = useState(false);
   const [isPrayerOpen, setIsPrayerOpen] = useState(false);
   const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const selectedVisitCampus = 'Paarl Campus';
+
+  // Open the secure giving flow. A fund/amount chosen in the live stream is
+  // carried through; the stream stays open underneath while the visitor gives.
+  const openGive = (intent?: { fund?: string; amount?: string }) => {
+    setGiveIntent(intent ?? {});
+    setIsGiveOpen(true);
+  };
 
   // Sync hash changes (e.g. browser back/forward) and open the livestream
   // page for #watchlive / #live hashes — including a direct page load.
@@ -99,7 +107,7 @@ export default function App() {
         currentPage={currentPage}
         onNavigate={handleNavigate}
         onOpenLive={openLive}
-        onOpenGive={() => setIsGiveOpen(true)}
+        onOpenGive={openGive}
         onOpenVisit={() => setIsVisitOpen(true)}
         onOpenPrayer={() => setIsPrayerOpen(true)}
         onOpenDownload={() => setIsDownloadOpen(true)}
@@ -113,7 +121,7 @@ export default function App() {
             onOpenLive={openLive}
             onOpenVisit={() => setIsVisitOpen(true)}
             onOpenPrayer={() => setIsPrayerOpen(true)}
-            onOpenGive={() => setIsGiveOpen(true)}
+            onOpenGive={openGive}
           />
         )}
 
@@ -186,7 +194,7 @@ export default function App() {
       {/* Global Footer */}
       <Footer
         onNavigate={handleNavigate}
-        onOpenGive={() => setIsGiveOpen(true)}
+        onOpenGive={openGive}
         onOpenPrayer={() => setIsPrayerOpen(true)}
         onOpenVisit={() => setIsVisitOpen(true)}
         onOpenDownload={() => setIsDownloadOpen(true)}
@@ -201,6 +209,8 @@ export default function App() {
       {/* Interactive Global Modals */}
       <GivingModal
         isOpen={isGiveOpen}
+        initialFund={giveIntent.fund}
+        initialAmount={giveIntent.amount}
         onClose={() => setIsGiveOpen(false)}
       />
 
@@ -218,14 +228,8 @@ export default function App() {
       <LiveStreamModal
         isOpen={isLiveOpen}
         onClose={closeLive}
-        onOpenGive={() => {
-          setIsLiveOpen(false);
-          handleNavigate('give');
-        }}
-        onOpenPrayer={() => {
-          setIsLiveOpen(false);
-          handleNavigate('care');
-        }}
+        onOpenGive={openGive}
+        onOpenPrayer={() => setIsPrayerOpen(true)}
       />
 
       <DownloadModal

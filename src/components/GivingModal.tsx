@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Heart, Building, Copy, Check, DollarSign, ShieldCheck } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { api, errorMessage, type GivingResult, type YocoCheckoutResult } from '../lib/api';
@@ -8,6 +8,10 @@ import { CheckoutHandoffModal } from './CheckoutHandoffModal';
 interface GivingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Pre-select a fund (TITHE/OFFERING/SEED/PARTNER) when opened from the stream. */
+  initialFund?: string;
+  /** Pre-fill the amount when opened from the stream. */
+  initialAmount?: string;
 }
 
 const givingTypes = ['TITHE', 'OFFERING', 'SEED', 'PARTNER'];
@@ -16,7 +20,12 @@ const amounts: Record<string, string[]> = {
   ZAR: ['100', '250', '500', '1000', '2500', '5000'],
 };
 
-export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => {
+export const GivingModal: React.FC<GivingModalProps> = ({
+  isOpen,
+  onClose,
+  initialFund,
+  initialAmount,
+}) => {
   const { content } = useContent();
   const toast = useToast();
   const [fund, setFund] = useState(givingTypes[0]);
@@ -29,6 +38,17 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState<GivingResult | null>(null);
+
+  // A gift started from the live stream arrives with a fund and amount already
+  // chosen; apply them on each open and clear any previous receipt.
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialFund) setFund(initialFund);
+    if (initialAmount) setAmount(initialAmount);
+    setResult(null);
+    setCheckout(null);
+    setError('');
+  }, [isOpen, initialFund, initialAmount]);
 
   if (!isOpen) return null;
 
@@ -136,7 +156,7 @@ export const GivingModal: React.FC<GivingModalProps> = ({ isOpen, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
       <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl border border-slate-800 bg-slate-950 p-6 text-slate-100 shadow-2xl sm:p-8">
         <div className="mb-6 flex items-center justify-between border-b border-slate-800 pb-4">
           <div className="flex items-center gap-3">
