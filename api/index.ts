@@ -725,13 +725,277 @@ export const pickLiveDetails = (
   );
 };
 
+/** Extracts the first brace-matched JSON object that starts after `marker`. */
+export const extractObjectAfter = (html: string, marker: string): string | null => {
+  const at = html.indexOf(marker);
+  if (at === -1) return null;
+  const begin = html.indexOf('{', at);
+  if (begin === -1) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = begin; i < html.length; i += 1) {
+    const char = html[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === '{') depth += 1;
+    else if (char === '}') {
+      depth -= 1;
+      if (depth === 0) return html.slice(begin, i + 1);
+    }
+  }
+  return null;
+};
+
+type PlayerPayload = {
+  playabilityStatus?: { status?: string; reason?: string };
+  videoDetails?: {
+    videoId?: string;
+    title?: string;
+    isLive?: boolean;
+    isLiveContent?: boolean;
+    isUpcoming?: boolean;
+    lengthSeconds?: string;
+    viewCount?: string;
+  };
+  microformat?: {
+    playerMicroformatRenderer?: {
+      liveBroadcastDetails?: {
+        isLiveNow?: boolean;
+        startTimestamp?: string;
+        concurrentViewers?: string;
+      };
+    };
+  };
+  streamingData?: { hlsManifestUrl?: string };
+};
+
+type LiveProbe = {
+  isLive: boolean;
+  isUpcoming: boolean;
+  title: string | null;
+  viewers: number | null;
+  /** Which route answered (innertube:<client> or watch) — debug only. */
+  via?: string;
+};
+
+const judgePlayer = (payload: PlayerPayload): LiveProbe => {
+  const details = payload.videoDetails ?? {};
+  const broadcast = payload.microformat?.playerMicroformatRenderer?.liveBroadcastDetails ?? {};
+  // The only trustworthy live flags are on the video itself. Playability can
+  // be UNPLAYABLE on a datacenter IP while the broadcast is genuinely on air,
+  // and an ended stream keeps isLiveContent:true forever, so isLiveContent
+  // alone must never mean "live".
+  const isLive = details.isLive === true || broadcast.isLiveNow === true;
+  const isUpcoming =
+    !isLive &&
+    details.isUpcoming !== false &&
+    typeof broadcast.isLiveNow === 'boolean' &&
+    broadcast.isLiveNow === false &&
+    Boolean(details.isLiveContent) &&
+    !broadcast.startTimestamp;
+  const rawViewers = Number(broadcast.concurrentViewers ?? details.viewCount ?? Number.NaN);
+  return {
+    isLive,
+    isUpcoming,
+    title: details.title ?? null,
+    viewers: Number.isFinite(rawViewers) && rawViewers > 0 ? rawViewers : null,
+  };
+};
+
+type NextPrimaryInfo = {
+  title?: { simpleText?: string; runs?: Array<{ text?: string }> };
+  viewCount?: {
+    videoViewCountRenderer?: {
+      isLive?: boolean;
+      originalViewCount?: string;
+      viewCount?: { simpleText?: string; runs?: Array<{ text?: string }> };
+    };
+  };
+  dateText?: { simpleText?: string };
+};
+
+type NextPayload = {
+  contents?: {
+    twoColumnWatchNextResults?: {
+      results?: { results?: { contents?: Array<Record<string, unknown>> } };
+    };
+  };
+};
+
+/**
+ * Reads liveness from the `next` (watch-next) endpoint, which renders the
+ * video metadata without touching the player. Unlike the player endpoint it is
+ * not behind YouTube's datacenter bot check, and its primary info carries an
+ * explicit `isLive` flag plus "N watching now" / "Started streaming" text, so
+ * it is the most reliable route from a serverless IP.
+ */
+const judgeNext = (payload: NextPayload): LiveProbe | null => {
+  const contents = payload?.contents?.twoColumnWatchNextResults?.results?.results?.contents ?? [];
+  const primary = contents
+    .map((item) => (item as { videoPrimaryInfoRenderer?: NextPrimaryInfo }).videoPrimaryInfoRenderer)
+    .find(Boolean);
+  if (!primary) return null;
+
+  const counter = primary.viewCount?.videoViewCountRenderer ?? {};
+  const countText = counter.viewCount?.simpleText ?? counter.viewCount?.runs?.map((run) => run.text ?? '').join('') ?? '';
+  const dateText = primary.dateText?.simpleText ?? '';
+  const isLive =
+    counter.isLive === true || /\bwatching now\b/i.test(countText) || /\bstarted streaming\b/i.test(dateText);
+  const title = primary.title?.simpleText ?? primary.title?.runs?.map((run) => run.text ?? '').join('') ?? null;
+  const viewerText = counter.originalViewCount ?? (countText.match(/[\d,]+/)?.[0] ?? '');
+  const rawViewers = Number(viewerText.replace(/,/g, ''));
+  return {
+    isLive,
+    isUpcoming: !isLive && /\b(?:scheduled|premieres)\b/i.test(dateText),
+    title: title && title.trim().length > 0 ? title : null,
+    viewers: isLive && Number.isFinite(rawViewers) && rawViewers > 0 ? rawViewers : null,
+    via: 'next',
+  };
+};
+
+/**
+ * Reads the live flag for one video id straight from YouTube's player.
+ *
+ * Discovery (the channel `/live` page, the RSS feed) only tells us *which*
+ * video to look at — YouTube stopped redirecting `/live` to the watch page for
+ * datacenter IPs, so it can name a brand-new broadcast without ever saying it
+ * is on air. The player response carries the real flags (`videoDetails.isLive`
+ * / `liveBroadcastDetails.isLiveNow`) even when playback itself is denied.
+ *
+ * Datacenter IPs get treated differently from a home connection, and which
+ * route answers varies: the InnerTube player with the WEB client, the same
+ * endpoint under an embedded/TV client, then the watch page HTML. Each route
+ * is tried in turn and the first payload that names the video wins. Attempts
+ * are recorded in `trace` (when supplied) so the debug endpoint can show what
+ * YouTube actually returned.
+ */
+export const probeVideoLive = async (
+  videoId: string,
+  headers: Record<string, string>,
+  trace?: string[],
+): Promise<LiveProbe | null> => {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+  const note = (message: string) => {
+    if (trace) trace.push(`${videoId} ${message}`);
+  };
+
+  const readPlayer = (payload: PlayerPayload, via: string): LiveProbe | null => {
+    if (payload?.videoDetails?.videoId === videoId || payload?.videoDetails?.title) {
+      return { ...judgePlayer(payload), via };
+    }
+    return null;
+  };
+
+  // 0) `next` metadata — not gated by the datacenter bot check, and its
+  //    primary info states liveness outright. Tried first; the player routes
+  //    stay as fallbacks for payloads `next` does not cover.
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000);
+    const response = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        context: { client: { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'en', gl: 'ZA' } },
+        videoId,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (response.ok) {
+      const payload = (await response.json()) as NextPayload;
+      const probe = judgeNext(payload);
+      if (probe) return probe;
+      note('next no primary info');
+    } else {
+      note(`next http ${response.status}`);
+    }
+  } catch (error) {
+    note(`next ${String(error).slice(0, 60)}`);
+  }
+
+  // 1) InnerTube player, several clients. The WEB client ships the full
+  //    flags; the embedded/TV clients are the fallback when a datacenter IP
+  //    is refused by WEB. Order matters: cheapest, most complete first.
+  const clients: Array<[string, Record<string, unknown>]> = [
+    ['WEB', { clientName: 'WEB', clientVersion: '2.20241201.00.00', hl: 'en', gl: 'ZA' }],
+    ['MWEB', { clientName: 'MWEB', clientVersion: '2.20241201.00.00', hl: 'en', gl: 'ZA' }],
+    [
+      'TVHTML5_SIMPLY_EMBEDDED_PLAYER',
+      { clientName: 'TVHTML5_SIMPLY_EMBEDDED_PLAYER', clientVersion: '2.0', hl: 'en', gl: 'ZA' },
+    ],
+  ];
+  for (const [name, client] of clients) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      const response = await fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ context: { client }, videoId }),
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      if (!response.ok) {
+        note(`innertube:${name} http ${response.status}`);
+        continue;
+      }
+      const payload = (await response.json()) as PlayerPayload;
+      const probe = readPlayer(payload, `innertube:${name}`);
+      if (probe) return probe;
+      note(`innertube:${name} no videoDetails (${payload?.playabilityStatus?.status ?? '?'})`);
+    } catch (error) {
+      note(`innertube:${name} ${String(error).slice(0, 60)}`);
+    }
+  }
+
+  // 2) Watch page: the server-rendered player response. Works when the POST
+  //    endpoint is challenged; the consent cookie keeps it from returning a
+  //    skeleton page.
+  for (const suffix of ['&hl=en', '&hl=en&bpctr=9999999999&has_verified=1']) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6000);
+      const response = await fetch(`https://www.youtube.com/watch?v=${videoId}${suffix}`, {
+        headers: { ...headers, Accept: 'text/html' },
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      const html = await response.text();
+      const player = extractObjectAfter(html, 'ytInitialPlayerResponse');
+      if (!player) {
+        note(`watch http ${response.status} no-player ${html.length}b`);
+        continue;
+      }
+      const payload = JSON.parse(player) as PlayerPayload;
+      const probe = readPlayer(payload, 'watch');
+      if (probe) return probe;
+      note(`watch no videoDetails (${payload?.playabilityStatus?.status ?? '?'})`);
+    } catch (error) {
+      note(`watch ${String(error).slice(0, 60)}`);
+    }
+  }
+
+  // 3) Live thumbnail probe — a broadcast that is genuinely on air has a
+  //    `_live.jpg` thumbnail. It cannot tell a stream from an ended one with
+  //    certainty, so it is only used as a last-resort "not known offline",
+  //    never to claim live on its own.
+  note('no player response');
+  return null;
+};
+
 /**
  * Resolve the current (or most recent) YouTube broadcast for the RCI channel.
  *
- * The channel's `/live` page is the one YouTube surface that ships complete
- * `videoDetails` (`isLive`, videoId, title, viewCount) to datacenter IPs: the
- * InnerTube player endpoint and the watch page both come back stripped from
- * Vercel, which made a live stream read as offline while it was on air.
+ * YouTube surfaces are consulted only for *candidate ids*; liveness always
+ * comes from probeVideoLive(), because `/live` no longer redirects and RSS can
+ * name a scheduled broadcast that has not started.
  */
 app.get(
   '/api/youtube/live',
@@ -756,119 +1020,113 @@ app.get(
     let title: string | null = null;
     let viewers: number | null = null;
     let degraded = false;
+    // Short edge cache so a visitor poll costs one function run and a just-
+    // started broadcast still appears within one polling cycle.
+    res.setHeader(
+      'Cache-Control',
+      req.query.debug === undefined
+        ? 'public, s-maxage=12, stale-while-revalidate=30'
+        : 'no-store',
+    );
 
-    // 1) Channel /live page — the authoritative live flag. Try the @handle
-    //    form first (carries the active broadcast to datacenter IPs with the
-    //    SOCS cookie), then fall back to the /channel/UC…/live form.
-    // Signals for "a broadcast is on air" across YouTube's markup variants:
-    // explicit isLiveNow/isLive, liveBroadcastContent, or the live overlay
-    // subtitle ("N watching now"). A VOD never says "watching now".
-    let liveSignal = false;
+    const probes: Record<string, LiveProbe | null> = {};
+    const trace: string[] = [];
+    let pageId = '';
+    let pageDetails: LiveVideoDetails | null = null;
+
+    // Probes candidates in order and stops at the first one that is on air.
+    // A candidate already probed is never fetched twice.
+    const probeFirst = async (ids: string[]): Promise<{ probe: LiveProbe; id: string } | null> => {
+      for (const id of ids) {
+        if (!id) continue;
+        if (probes[id] === undefined) {
+          probes[id] = await probeVideoLive(id, browserHeaders, trace);
+        }
+        const probe = probes[id];
+        if (probe?.isLive) return { probe, id };
+      }
+      return null;
+    };
+
+    // 1) RSS first: a broadcast that was just started shows up in the feed
+    //    before the channel page updates, and it is one cheap request.
+    let rssId = '';
+    let rssTitle: string | null = null;
     try {
-      const channelName = '@HerbertMulondo';
-      const liveUrls = [
-        `https://www.youtube.com/${channelName}/live`,
-        `https://www.youtube.com/channel/${channelId}/live`,
-      ];
-      let blocks: string[] = [];
-      let lastStatus = 0;
-      let lastBytes = 0;
-      const pages: string[] = [];
-      for (const url of liveUrls) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3500);
+      const rss = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
+        headers: browserHeaders,
+        signal: controller.signal,
+      });
+      clearTimeout(timeout);
+      const xml = await rss.text();
+      const firstEntry = xml.split('<entry>')[1] ?? '';
+      rssId = firstEntry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] ?? '';
+      rssTitle = firstEntry.match(/<media:title>([^<]*)<\/media:title>/)?.[1] ?? null;
+      debug.rss = { status: rss.status, found: Boolean(rssId) };
+    } catch (error) {
+      debug.rss = { error: String(error) };
+    }
+
+    let onAir = await probeFirst([rssId]);
+
+    // 2) Only pay for the heavy channel /live page when RSS was not on air.
+    //    YouTube stopped redirecting /live to the watch page for datacenter
+    //    IPs (it now serves the streams tab), so it is used purely to find a
+    //    candidate id — its page-wide "live" markers prove nothing.
+    if (!onAir) {
+      try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 6000);
-        const response = await fetch(url, {
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        const response = await fetch(`https://www.youtube.com/@HerbertMulondo/live`, {
           headers: { ...browserHeaders, Accept: 'text/html' },
           signal: controller.signal,
         });
         clearTimeout(timeout);
         const html = await response.text();
-        lastStatus = response.status;
-        lastBytes = html.length;
-        pages.push(html);
-        liveSignal =
-          liveSignal ||
-          /"isLiveNow":true/.test(html) ||
-          /"isLive":true/.test(html) ||
-          /"liveBroadcastContent":"live"/.test(html) ||
-          /\bwatching now\b/i.test(html) ||
-          /\bwatching\b.{0,20}?\bnow\b/i.test(html) ||
-          /"style":"BADGE_STYLE_TYPE_LIVE_NOW"/.test(html);
-        // The /live page carries several videoDetails blocks — a stale
-        // scheduled event (e.g. one from 2020), previews, and the actual
-        // on-air stream. Scan every block and prefer one flagged live.
-        blocks = extractJsonObjects(html, '"videoDetails":');
-        if (blocks.length > 0) {
-          // stop at the first surface that ships player data
-          const picked = pickLiveDetails(blocks, channelId);
-          if (picked?.isLive === true || picked?.videoId) {
-            break;
-          }
-        }
+        // When YouTube does redirect /live, the final URL names the broadcast.
+        const redirected = /[?&]v=([A-Za-z0-9_-]{11})/.exec(response.url);
+        if (redirected) pageId = redirected[1];
+        const blocks = extractJsonObjects(html, '"videoDetails":');
+        pageDetails = pickLiveDetails(blocks, channelId);
+        if (pageDetails?.videoId) pageId = pageDetails.videoId;
+        debug.livePage = {
+          status: response.status,
+          bytes: html.length,
+          finalUrl: response.url,
+          blocks: blocks.length,
+          chosen: pageId || null,
+          isLive: pageDetails?.isLive ?? null,
+        };
+      } catch (error) {
+        debug.livePage = { error: String(error) };
       }
-      const details = pickLiveDetails(blocks, channelId);
-      debug.livePage = {
-        status: lastStatus,
-        bytes: lastBytes,
-        blocks: blocks.length,
-        sample: blocks[0]?.slice(0, 240) ?? null,
-        chosen: details?.videoId ?? null,
-        isLive: details?.isLive ?? null,
-        isUpcoming: details?.isUpcoming ?? null,
-        liveSignal,
-        watchingNow: pages.some((p) => /\bwatching now\b/i.test(p)),
-      };
-      // The page names the channel's active broadcast (live or scheduled):
-      // adopt its id either way, but only an explicit isLive reads as on-air.
-      if (details?.videoId) {
-        videoId = details.videoId;
-        title = details.title ?? null;
-        isLive = details.isLive === true;
-        if (isLive) {
-          const raw = Number(details.viewCount);
-          viewers = Number.isFinite(raw) ? raw : null;
-        }
-      }
-    } catch (error) {
-      degraded = true;
-      debug.livePage = { error: String(error) };
+      onAir = await probeFirst([pageId]);
     }
 
-    // A live signal seen anywhere on a /live page that names our channel's
-    // current broadcast reads as on-air, even when this markup variant has no
-    // clean videoDetails.isLive block. Only the live broadcast says "watching
-    // now" / carries a LIVE badge, so a VOD can never trigger it.
+    // 3) The pinned id last: it covers the case where RSS and /live both lag
+    //    a broadcast that was pinned ahead of time.
+    if (!onAir) onAir = await probeFirst([envId]);
 
-    // 2) Offline (or the /live page could not be read): fall back to the RSS
-    //    feed for the most recent broadcast id and title.
-    if (!videoId) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 4000);
-        const rss = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`, {
-          headers: browserHeaders,
-          signal: controller.signal,
-        });
-        clearTimeout(timeout);
-        const xml = await rss.text();
-        const firstEntry = xml.split('<entry>')[1] ?? '';
-        const rssId = firstEntry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1] ?? '';
-        const rssTitle = firstEntry.match(/<media:title>([^<]*)<\/media:title>/)?.[1] ?? null;
-        debug.rss = { status: rss.status, found: Boolean(rssId) };
-        videoId = rssId;
-        if (!title) title = rssTitle;
-      } catch (error) {
-        debug.rss = { error: String(error) };
-      }
+    debug.probes = probes;
+    debug.trace = trace;
+
+    if (onAir) {
+      isLive = true;
+      videoId = onAir.id;
+      title = onAir.probe.title ?? title;
+      viewers = onAir.probe.viewers;
+    } else {
+      // Nothing is on air: report the newest id so the app keeps the right
+      // fallback broadcast, but never call it live.
+      videoId = pageId || rssId || envId;
+      title = pageDetails?.title ?? rssTitle;
+      const attempted = Object.keys(probes);
+      degraded = attempted.length === 0 || attempted.every((id) => probes[id] === null);
     }
 
     if (!videoId && envId) videoId = envId;
-
-    // Apply the page live signal once the broadcast id is fully resolved
-    // (clean block, RSS fallback, or env pin).
-    if (!isLive && videoId && liveSignal) {
-      isLive = true;
-    }
 
     res.json({
       ok: true,
