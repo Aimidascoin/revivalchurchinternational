@@ -62,7 +62,6 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
             { id: 'foundation', label: 'Foundation' },
             { id: 'community-projects', label: 'Community Projects' },
             { id: 'christmas-phase-one', label: 'Christmas Phase One' },
-            { id: 'elderly-blanket', label: 'Elderly Blanket Project' },
             { id: 'paarl-elderly-blanket', label: 'Paarl Elderly Blanket' },
             { id: 'paarl-food-parcel', label: 'Paarl Food Parcels' },
             { id: 'meaty-bones-phase-one', label: 'Meaty Bones Phase One' },
@@ -148,33 +147,6 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                   loading="lazy"
                   decoding="async"
                   className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-emerald-500/50 transition-colors"
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Elderly Blanket Project — separate option */}
-        <section id="elderly-blanket" className="scroll-mt-28 bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl">
-          <div className="space-y-4">
-            <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-bold rounded-full">
-              Elderly Care
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-              Elderly Blanket Project
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2">
-              {[
-                'blanket-01.jpg', 'blanket-02.jpg', 'blanket-03.jpg', 'blanket-04.jpg',
-                'blanket-05.jpg', 'blanket-06.jpg', 'blanket-07.jpg', 'blanket-08.jpg',
-                'blanket-09.jpg', 'blanket-10.jpg', 'blanket-11.jpg',
-              ].map((file) => (
-                <img
-                  key={file}
-                  src={`images/elderly-blanket/${file}`}
-                  alt="Elderly Blanket Project"
-                  decoding="async"
-                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-blue-500/50 transition-colors"
                 />
               ))}
             </div>
@@ -502,6 +474,22 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
                   src={`images/christmas-phase-one/${file}`}
                   alt="Christmas Phase One Community Project"
                   loading="lazy"
+                  decoding="async"
+                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-rose-500/50 transition-colors"
+                />
+              ))}
+            </div>
+            {/* Elderly Blanket Project images moved to bottom of Community Outreach */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2">
+              {[
+                'blanket-01.jpg', 'blanket-02.jpg', 'blanket-03.jpg', 'blanket-04.jpg',
+                'blanket-05.jpg', 'blanket-06.jpg', 'blanket-07.jpg', 'blanket-08.jpg',
+                'blanket-09.jpg', 'blanket-10.jpg', 'blanket-11.jpg',
+              ].map((file) => (
+                <img
+                  key={file}
+                  src={`images/elderly-blanket/${file}`}
+                  alt="Elderly Blanket Project"
                   decoding="async"
                   className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-rose-500/50 transition-colors"
                 />
