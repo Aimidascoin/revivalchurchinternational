@@ -480,20 +480,30 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
               ))}
             </div>
             {/* Elderly Blanket Project images moved to bottom of Community Outreach */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2">
-              {[
-                'blanket-01.jpg', 'blanket-02.jpg', 'blanket-03.jpg', 'blanket-04.jpg',
-                'blanket-05.jpg', 'blanket-06.jpg', 'blanket-07.jpg', 'blanket-08.jpg',
-                'blanket-09.jpg', 'blanket-10.jpg', 'blanket-11.jpg',
-              ].map((file) => (
-                <img
-                  key={file}
-                  src={`images/elderly-blanket/${file}`}
-                  alt="Elderly Blanket Project"
-                  decoding="async"
-                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-rose-500/50 transition-colors"
-                />
-              ))}
+            <div className="space-y-4 pt-4">
+              <div className="space-y-2">
+                <span className="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-bold rounded-full">
+                  Elderly Care
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-white">
+                  Elderly Blanket Project
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-2">
+                {[
+                  'blanket-01.jpg', 'blanket-02.jpg', 'blanket-03.jpg', 'blanket-04.jpg',
+                  'blanket-05.jpg', 'blanket-06.jpg', 'blanket-07.jpg', 'blanket-08.jpg',
+                  'blanket-09.jpg', 'blanket-10.jpg', 'blanket-11.jpg',
+                ].map((file) => (
+                  <img
+                    key={file}
+                    src={`images/elderly-blanket/${file}`}
+                    alt="Elderly Blanket Project"
+                    decoding="async"
+                    className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-rose-500/50 transition-colors"
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </section>
