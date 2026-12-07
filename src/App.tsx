@@ -144,7 +144,6 @@ export default function App() {
         {currentPage === 'care' && (
           <CarePage
             onNavigateHome={() => handleNavigate('home')}
-            onOpenGive={() => handleNavigate('give')}
           />
         )}
 

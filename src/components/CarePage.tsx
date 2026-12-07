@@ -10,12 +10,10 @@ import {
 
 interface CarePageProps {
   onNavigateHome: () => void;
-  onOpenGive: () => void;
 }
 
 export const CarePage: React.FC<CarePageProps> = ({
   onNavigateHome,
-  onOpenGive,
 }) => {
   const [petitionerName, setPetitionerName] = useState('');
   const [petitionerEmail, setPetitionerEmail] = useState('');
@@ -265,65 +263,6 @@ export const CarePage: React.FC<CarePageProps> = ({
             >
               Contact Us
             </a>
-          </div>
-        </section>
-
-        {/* 3. Herbert Mulondo Compassion Foundation & Food Bank */}
-        <section id="compassion" className="bg-gradient-to-br from-slate-900 via-slate-950 to-blue-950 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl scroll-mt-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold rounded-full">
-                Herbert Mulondo Compassion Foundation
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
-                Extending Christ’s Hands to the Needy &amp; Vulnerable
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Herbert Mulondo Compassion Foundation operates community food pantries, emergency clothing drives, and school supply distribution across the Western Cape. Every month, different families receive nutritious food parcels.
-              </p>
-              <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  onClick={onOpenGive}
-                  className="px-6 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold rounded-xl text-xs sm:text-sm shadow-lg shadow-amber-400/20 cursor-pointer"
-                >
-                  Donate to Food Bank
-                </button>
-                <a
-                  href="#prayer-altar"
-                  className="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs sm:text-sm border border-slate-700"
-                >
-                  Request Emergency Assistance
-                </a>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Some of our Community Projects — original HD photos, served unmodified */}
-          <div className="pt-6 space-y-4">
-            <h3 className="text-xl sm:text-2xl font-extrabold text-white">
-              Some of our Community Projects
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-              {[
-                '20221225_144825.jpg',
-                '20221225_144903.jpg',
-                '20221225_144948.jpg',
-                '20221225_144613.jpg',
-                '20221225_145033.jpg',
-                '20221225_145052.jpg',
-                '20221225_145058.jpg',
-              ].map((file) => (
-                <img
-                  key={file}
-                  src={`images/community-projects/${file}`}
-                  alt="Herbert Mulondo Compassion Foundation community project"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full aspect-[4/3] object-cover rounded-xl border border-slate-800 hover:border-emerald-500/50 transition-colors"
-                />
-              ))}
-            </div>
           </div>
         </section>
 
