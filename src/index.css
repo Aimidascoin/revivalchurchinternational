@@ -60,6 +60,29 @@
   background: #334155;
 }
 
+/* Live "We are Live" ticker — scrolls right to left while the stream is on air.
+   The track holds two identical halves, so sliding it by exactly 50% loops
+   seamlessly. Paused for visitors who prefer reduced motion. */
+@keyframes rci-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.rci-ticker {
+  animation: rci-ticker-scroll 22s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rci-ticker {
+    animation: none;
+  }
+}
+
 /* Utility to prevent horizontal overflow */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

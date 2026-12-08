@@ -2,6 +2,7 @@ import React from 'react';
 import { HeroSection } from './HeroSection';
 import { EventsSection } from './EventsSection';
 import { TestimoniesSection } from './TestimoniesSection';
+import { LiveTicker } from './LiveTicker';
 import { AppPage } from './Navbar';
 import {
   Users,
@@ -115,13 +116,17 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div className="space-y-20">
-      {/* 1. Top Headline + Dominant HD Hero Showcase */}
-      <HeroSection
-        onOpenLive={onOpenLive}
-        onOpenVisit={onOpenVisit}
-        onOpenPrayer={onOpenPrayer}
-      />
+    <>
+      {/* Live ticker — only renders while the broadcast is actually on air */}
+      <LiveTicker onOpenLive={onOpenLive} />
+
+      <div className="space-y-20">
+        {/* 1. Top Headline + Dominant HD Hero Showcase */}
+        <HeroSection
+          onOpenLive={onOpenLive}
+          onOpenVisit={onOpenVisit}
+          onOpenPrayer={onOpenPrayer}
+        />
 
       {/* 2. Welcome & Page Portals Gateway Grid (6 Unique HD Images) */}
       <section className="relative py-6 overflow-hidden">
@@ -384,6 +389,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       {/* 6. Living Testimonies of Supernatural Breakthrough */}
       <TestimoniesSection />
-    </div>
+      </div>
+    </>
   );
 };
