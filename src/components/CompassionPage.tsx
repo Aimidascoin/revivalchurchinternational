@@ -433,16 +433,10 @@ export const CompassionPage: React.FC<CompassionPageProps> = ({
               </h3>
               {/* Smaller boxes = sharper picture: this Short tops out at 360p
                   (352x640), so a smaller frame avoids upscaling blur. */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 justify-items-center gap-3 sm:gap-4">
-                <BrandedVideo
-                  videoId="D61zfYja5hs"
-                  title="Groenheuwel Primary School Phase One Project video 1"
-                  aspectClass="aspect-[9/16]"
-                  widthClass="max-w-[280px]"
-                />
+              <div className="flex justify-center pt-2">
                 <BrandedVideo
                   videoId="_Y7RpJeKUQs"
-                  title="Groenheuwel Primary School Phase One Project video 2"
+                  title="Groenheuwel Primary School Phase One Project video"
                   aspectClass="aspect-[9/16]"
                   widthClass="max-w-[280px]"
                 />
