@@ -40,6 +40,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   const dropdownCloseTimer = useRef<number | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const liveStatus = useLiveStatus();
+  // The Watch menu flickers green only on a confirmed live broadcast; while
+  // offline (or still checking) it stays neutral so the menu never claims a
+  // stream that is not running.
+  const isLiveNow = liveStatus.isLive && !liveStatus.loading;
 
   // Open a menu immediately (clearing any pending close).
   const openDropdownMenu = (key: string) => {
@@ -543,21 +547,46 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={onOpenLive}
                   className={`group flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border ${
-                    currentPage === 'watch'
-                      ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-500/10'
-                      : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
+                    isLiveNow
+                      ? 'bg-emerald-600/15 border-emerald-500/60 shadow-lg shadow-emerald-500/20'
+                      : currentPage === 'watch'
+                        ? 'bg-red-600/20 border-red-500 text-white shadow-lg shadow-red-500/10'
+                        : 'border-transparent hover:bg-slate-900/90 hover:border-slate-800'
                   }`}
                 >
                   <div className="flex flex-col leading-none">
                     <div className="flex items-center gap-1">
-                      <span className="text-[11px] xl:text-xs font-bold text-slate-100 group-hover:text-white transition-colors">
+                      <span
+                        className={`text-[11px] xl:text-xs font-bold transition-colors ${
+                          isLiveNow ? 'text-emerald-300' : 'text-slate-100 group-hover:text-white'
+                        }`}
+                      >
                         Watch
                       </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-                      <ChevronDown className="w-3 h-3 text-slate-400 group-hover:text-slate-300" />
+                      {isLiveNow ? (
+                        <span className="relative flex h-2 w-2 shrink-0">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(16,185,129,0.75)]" />
+                        </span>
+                      ) : (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-500" />
+                      )}
+                      <ChevronDown
+                        className={`w-3 h-3 ${
+                          isLiveNow
+                            ? 'text-emerald-300/80 group-hover:text-emerald-200'
+                            : 'text-slate-400 group-hover:text-slate-300'
+                        }`}
+                      />
                     </div>
-                    <span className="text-[9px] text-slate-400 font-normal group-hover:text-blue-300 transition-colors mt-0.5 whitespace-nowrap">
-                      Live Stream
+                    <span
+                      className={`text-[9px] font-normal mt-0.5 whitespace-nowrap transition-colors ${
+                        isLiveNow
+                          ? 'text-emerald-300 font-bold animate-pulse'
+                          : 'text-slate-400 group-hover:text-blue-300'
+                      }`}
+                    >
+                      {isLiveNow ? 'LIVE NOW' : 'Live Stream'}
                     </span>
                   </div>
                 </button>
@@ -567,10 +596,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <div className="bg-slate-900 border border-slate-700/80 rounded-2xl p-2.5 shadow-2xl space-y-1 text-xs backdrop-blur-md">
                       <button
                         onClick={onOpenLive}
-                        className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-red-400 font-bold flex items-center justify-between cursor-pointer"
+                        className={`w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 font-bold flex items-center justify-between cursor-pointer ${
+                          isLiveNow ? 'text-emerald-300' : 'text-slate-200'
+                        }`}
                       >
-                        <span>4K Live Altar Broadcast</span>
-                        <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                        <span>Watch the Live Stream</span>
+                        {isLiveNow ? (
+                          <span className="relative flex h-2 w-2 shrink-0">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                          </span>
+                        ) : (
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-slate-500" />
+                        )}
                       </button>
                     </div>
                   </div>
@@ -695,10 +733,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={onOpenLive}
-                className="hidden sm:flex lg:hidden px-2.5 py-1.5 text-xs font-semibold text-slate-200 bg-slate-900 border border-slate-700 rounded-lg items-center gap-1.5 cursor-pointer"
+                className={`hidden sm:flex lg:hidden px-2.5 py-1.5 text-xs font-semibold border rounded-lg items-center gap-1.5 cursor-pointer transition-colors ${
+                  isLiveNow
+                    ? 'text-emerald-300 bg-emerald-950/40 border-emerald-500/60 shadow-md shadow-emerald-500/20'
+                    : 'text-slate-200 bg-slate-900 border-slate-700'
+                }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                <span>Live</span>
+                {isLiveNow ? (
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(16,185,129,0.75)]" />
+                  </span>
+                ) : (
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-500" />
+                )}
+                <span>{isLiveNow ? 'LIVE' : 'Live'}</span>
               </button>
               <button
                 onClick={onOpenVisit}
@@ -793,14 +842,27 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={onOpenLive}
               className={`px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors ${
-                currentPage === 'watch' ? 'bg-red-600 text-white' : 'text-slate-300 hover:text-white'
+                isLiveNow
+                  ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/50 shadow-md shadow-emerald-500/20'
+                  : currentPage === 'watch'
+                    ? 'bg-red-600 text-white'
+                    : 'text-slate-300 hover:text-white'
               }`}
             >
               <span className="font-bold text-xs flex items-center gap-1">
                 Watch
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                {isLiveNow ? (
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(16,185,129,0.75)]" />
+                  </span>
+                ) : (
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-500" />
+                )}
               </span>
-              <span className="text-[9px] opacity-80">Live Stream</span>
+              <span className={`text-[9px] ${isLiveNow ? 'opacity-100 font-bold' : 'opacity-80'}`}>
+                {isLiveNow ? 'LIVE NOW' : 'Live Stream'}
+              </span>
             </button>
 
             {/* 4b. Video Sermons Button — in-site sermons page */}
