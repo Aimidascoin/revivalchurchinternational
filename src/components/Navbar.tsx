@@ -9,7 +9,6 @@ import {
   Play,
   Home,
   GraduationCap,
-  HeartHandshake,
 } from 'lucide-react';
 import { LiveIndicator } from './LiveIndicator';
 import { useLiveStatus } from '../lib/liveStream';
@@ -520,17 +519,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => handlePageClick('compassion')}
-                className="group flex items-center gap-1.5 px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-900/40 hover:border-emerald-400 shrink-0"
+                className="group flex items-center px-1.5 xl:px-2 py-1.5 rounded-lg transition-all cursor-pointer text-left border border-emerald-500/40 bg-emerald-950/30 hover:bg-emerald-900/40 hover:border-emerald-400 shrink-0"
               >
-                <HeartHandshake className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
-                <div className="flex flex-col leading-none">
-                  <span className="text-[11px] xl:text-xs font-bold text-white group-hover:text-emerald-200 transition-colors whitespace-nowrap">
-                    Herbert Mulondo Compassion Foundation
-                  </span>
-                  <span className="text-[9px] text-emerald-300 font-normal mt-0.5 whitespace-nowrap">
-                    Food Bank &amp; Compassion
-                  </span>
-                </div>
+                <span className="text-[11px] xl:text-xs font-bold text-white group-hover:text-emerald-200 transition-colors whitespace-nowrap">
+                  Herbert Mulondo Compassion Foundation
+                </span>
               </button>
 
               </div>
@@ -683,7 +676,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                         className="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-white transition-colors cursor-pointer"
                       >
                         <div className="font-bold text-white text-xs">Herbert Mulondo Compassion Foundation</div>
-                        <div className="text-[11px] text-slate-400">Food bank &amp; compassion</div>
                       </button>
                     </div>
                   </div>
@@ -830,11 +822,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => handlePageClick('compassion')}
               className="px-2.5 py-1 rounded-xl whitespace-nowrap flex flex-col items-center cursor-pointer transition-colors bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 hover:text-white hover:bg-emerald-900/40"
             >
-              <span className="font-bold text-xs flex items-center gap-1">
-                <HeartHandshake className="w-3 h-3" />
-                Herbert Mulondo Compassion Foundation
-              </span>
-              <span className="text-[9px] opacity-80">Food Bank &amp; Compassion</span>
+              <span className="font-bold text-xs">Herbert Mulondo Compassion Foundation</span>
             </button>
 
             {/* 4. Watch Page */}
