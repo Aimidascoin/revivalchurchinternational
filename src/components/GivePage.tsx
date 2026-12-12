@@ -170,6 +170,28 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
                   </div>
                 </div>
               </div>
+
+              {/* Partner with Herbert Mulondo Ministries QR option */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
+                  <QrCode className="w-4 h-4 text-amber-400" />
+                  <span>Partner with Herbert Mulondo Ministries</span>
+                </h3>
+
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+                  <img
+                    src="images/herbert_mulondo_payment_qr.png"
+                    alt="Partner with Herbert Mulondo Ministries payment QR code"
+                    loading="lazy"
+                    className="w-40 sm:w-44 rounded-xl border border-slate-700 bg-white p-1.5 shrink-0"
+                  />
+                  <div className="text-xs text-slate-400 space-y-1.5 text-center sm:text-left">
+                    <p className="text-white font-bold text-sm">Partner with Herbert Mulondo Ministries</p>
+                    <p>Scan with your phone camera to open the secure payment link.</p>
+                    <p className="text-amber-400 font-semibold">Every seed sown advances the Gospel.</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
