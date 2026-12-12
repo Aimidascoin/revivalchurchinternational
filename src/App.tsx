@@ -17,6 +17,7 @@ import { PlanVisitModal } from './components/PlanVisitModal';
 import { LiveStreamModal } from './components/LiveStreamModal';
 import { DownloadModal } from './components/DownloadModal';
 import { PaymentReturnNotice } from './components/PaymentReturnNotice';
+import { StitchThankYouModal } from './components/StitchThankYouModal';
 import { Footer } from './components/Footer';
 
 export default function App() {
@@ -205,6 +206,9 @@ export default function App() {
         onNavigateGive={() => handleNavigate('give')}
         onNavigateHome={() => handleNavigate('home')}
       />
+
+      {/* Thank-you popup after a Stitch donation, then home page */}
+      <StitchThankYouModal onNavigateHome={() => handleNavigate('home')} />
 
       {/* Interactive Global Modals */}
       <GivingModal

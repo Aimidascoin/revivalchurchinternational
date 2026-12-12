@@ -3,6 +3,7 @@ import { useContent } from '../context/ContentContext';
 import { api, errorMessage, type YocoCheckoutResult } from '../lib/api';
 import { useToast } from './Toast';
 import { CheckoutHandoffModal } from './CheckoutHandoffModal';
+import { STITCH_DONATION_KEY } from './StitchThankYouModal';
 import {
   Building2,
   Copy,
@@ -194,6 +195,13 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
                       href="https://express.stitch.money/herbert-mulondo-ministries"
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => {
+                        try {
+                          sessionStorage.setItem(STITCH_DONATION_KEY, String(Date.now()));
+                        } catch {
+                          // Private browsing may block storage; the thank-you still works via return URLs.
+                        }
+                      }}
                       className="mt-2 inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300 active:scale-[0.99] transition-all shadow-md shadow-amber-400/20"
                     >
                       <span>Make a Donation</span>
