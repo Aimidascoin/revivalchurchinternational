@@ -8,6 +8,7 @@ import {
   Copy,
   Check,
   ArrowLeft,
+  ArrowRight,
   QrCode,
 } from 'lucide-react';
 
@@ -189,6 +190,15 @@ export const GivePage: React.FC<GivePageProps> = ({ onNavigateHome }) => {
                     <p className="text-white font-bold text-sm">Partner with Herbert Mulondo Ministries</p>
                     <p>Scan with your phone camera to open the secure payment link.</p>
                     <p className="text-amber-400 font-semibold">Every seed sown advances the Gospel.</p>
+                    <a
+                      href="https://express.stitch.money/herbert-mulondo-ministries"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300 active:scale-[0.99] transition-all shadow-md shadow-amber-400/20"
+                    >
+                      <span>Make a Donation</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
                   </div>
                 </div>
               </div>
